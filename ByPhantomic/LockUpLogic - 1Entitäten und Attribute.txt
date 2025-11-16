@@ -1,0 +1,172 @@
+===============================================================================
+ENTITÄTEN UND ATTRIBUTE ( # = Primärschlüssel, * = Pflicht, o = optional )
+===============================================================================
+
+PERSON
+  # person_id
+  * vorname
+  * nachname
+  * geburtsdatum
+  o geschlecht
+  * strasse
+  * plz
+  * ort
+  o telefon
+  o email (eindeutig)
+
+  GEFANGENER (Subtyp von PERSON)
+    # gefangener_id
+    * eintrittsdatum
+    o entlassungsdatum
+    o sicherheitsstufe  (Niedrig / Mittel / Hoch)
+    * akt_status        (inhaftiert / entlassen / verlegt)
+
+  ANGESTELLTER (Subtyp von PERSON)
+    # angestellter_id
+    * rolle
+    o abteilung
+    * einstellungsdatum
+    * standort_id
+
+  BESUCHER (Subtyp von PERSON)
+    # besucher_id
+    * registriert_am
+    o bemerkung
+
+
+STANDORT
+  # standort_id
+  * name
+  * strasse
+  * plz
+  * ort
+
+
+GEBAEUDE
+  # gebaeude_id
+  * standort_id
+  * bezeichnung
+  o bauart
+
+
+RAUM
+  # raum_id
+  * gebaeude_id
+  * raumnr
+  * typ          (z. B. Zelle, Arbeitsraum, Besuchsraum, …)
+
+
+ZELLE (Subset RAUM)
+  # zelle_id
+  * raum_id
+  * max_belegung
+  o sicherheitsstufe (Niedrig / Mittel / Hoch)
+
+
+BELEGUNG
+  # belegung_id
+  * gefangener_id
+  * zelle_id
+  * von_datum
+  o bis_datum
+
+
+BESCHAEFTIGUNG
+  # beschaeftigung_id
+  * bezeichnung
+  o beschreibung
+  o ort_raum_id     (Arbeitsraum als RAUM)
+
+
+GEFANGENER_BESCHAEFTIGUNG
+  # gefangener_beschaeftigung_id
+  * gefangener_id
+  * beschaeftigung_id
+  * von_datum
+  o bis_datum
+
+
+RISIKOKAT
+  # risikokat_id
+  * code
+  * bezeichnung
+  o beschreibung
+
+
+GEFANGENER_RISIKO
+  # gefangener_risiko_id
+  * gefangener_id
+  * risikokat_id
+  * gueltig_ab
+  o gueltig_bis
+
+
+BESUCH
+  # besuch_id
+  * gefangener_id
+  * besucher_id
+  * raum_id        (Besuchsraum)
+  * besuchsdatum
+  o bemerkung
+
+===============================================================================
+BEZIEHUNGEN (Barker-Notation, sinngemäß wie im VintageEntertainment-ER)
+===============================================================================
+
+PERSON ||--o{ GEFANGENER
+  "Person kann als Gefangener geführt werden; jeder Gefangene basiert auf genau einer Person."
+
+PERSON ||--o{ ANGESTELLTER
+  "Person kann als Angestellter geführt werden; jeder Angestellte basiert auf genau einer Person."
+
+PERSON ||--o{ BESUCHER
+  "Person kann als Besucher geführt werden; jeder Besucher basiert auf genau einer Person."
+
+
+STANDORT ||--o{ GEBAEUDE
+  "Ein Standort hat 0..n Gebäude; jedes Gebäude gehört genau zu einem Standort."
+
+GEBAEUDE ||--o{ RAUM
+  "Ein Gebäude umfasst 0..n Räume; jeder Raum liegt in genau einem Gebäude."
+
+RAUM ||--o{ ZELLE
+  "Ein Raum kann als Zelle geführt werden; jede Zelle ist genau einem Raum zugeordnet."
+
+
+ZELLE ||--o{ BELEGUNG
+  "Eine Zelle kann mehrfach (zeitlich nacheinander) belegt sein."
+
+GEFANGENER ||--o{ BELEGUNG
+  "Ein Gefangener kann im Zeitverlauf mehrere Belegungen haben (Zellenhistorie)."
+
+
+BESCHAEFTIGUNG ||--o{ GEFANGENER_BESCHAEFTIGUNG
+  "Eine Beschäftigung kann mehreren Gefangenen zugeordnet sein (über Zeit)."
+
+GEFANGENER ||--o{ GEFANGENER_BESCHAEFTIGUNG
+  "Ein Gefangener kann mehrere Beschäftigungen haben (auch nacheinander)."
+
+
+RISIKOKAT ||--o{ GEFANGENER_RISIKO
+  "Eine Risikokategorie kann vielen Gefangenen zugeordnet werden."
+
+GEFANGENER ||--o{ GEFANGENER_RISIKO
+  "Ein Gefangener kann mehrere Risiko-Einträge über die Zeit besitzen."
+
+
+GEFANGENER ||--o{ BESUCH
+  "Ein Gefangener kann viele Besuche erhalten; jeder Besuch gehört zu genau einem Gefangenen."
+
+BESUCHER ||--o{ BESUCH
+  "Ein Besucher kann viele Besuche durchführen; jeder Besuch gehört zu genau einem Besucher."
+
+RAUM ||--o{ BESUCH
+  "Ein Besuch findet in genau einem Raum (typisch Besuchsraum) statt; ein Raum kann viele Besuche enthalten."
+
+
+STANDORT ||--o{ ANGESTELLTER
+  "Ein Standort hat 0..n Angestellte; jeder Angestellte ist genau einem Standort zugeordnet."
+
+
+BESCHAEFTIGUNG o{--|| RAUM
+  "Eine Beschäftigung kann einem Arbeitsraum zugeordnet sein; ein Arbeitsraum kann 0..n Beschäftigungen beherbergen."
