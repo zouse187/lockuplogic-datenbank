@@ -1,0 +1,110 @@
+===============================================================================
+ENTITÄTEN UND ATTRIBUTE ( # = Primärschlüssel, * = Pflicht, o = optional )
+===============================================================================
+
+PERSON
+  # person_id
+  * vorname
+  * nachname
+  * geburtsdatum
+  o geschlecht
+  * strasse
+  * plz
+  * ort
+  o telefon
+  o email (eindeutig)
+
+  GEFANGENER (Subtyp von PERSON)
+    # gefangener_id
+    * eintrittsdatum
+    o entlassungsdatum
+    o sicherheitsstufe  (Niedrig / Mittel / Hoch)
+    * akt_status        (inhaftiert / entlassen / verlegt)
+
+  ANGESTELLTER (Subtyp von PERSON)
+    # angestellter_id
+    * rolle
+    o abteilung
+    * einstellungsdatum
+    * standort_id
+
+  BESUCHER (Subtyp von PERSON)
+    # besucher_id
+    * registriert_am
+    o bemerkung
+
+
+STANDORT
+  # standort_id
+  * name
+  * strasse
+  * plz
+  * ort
+
+
+GEBAEUDE
+  # gebaeude_id
+  * standort_id
+  * bezeichnung
+  o bauart
+
+
+RAUM
+  # raum_id
+  * gebaeude_id
+  * raumnr
+  * typ          (z. B. Zelle, Arbeitsraum, Besuchsraum, …)
+
+
+ZELLE (Subset RAUM)
+  # zelle_id
+  * raum_id
+  * max_belegung
+  o sicherheitsstufe (Niedrig / Mittel / Hoch)
+
+
+BELEGUNG
+  # belegung_id
+  * gefangener_id
+  * zelle_id
+  * von_datum
+  o bis_datum
+
+
+BESCHAEFTIGUNG
+  # beschaeftigung_id
+  * bezeichnung
+  o beschreibung
+  o ort_raum_id     (Arbeitsraum als RAUM)
+
+
+GEFANGENER_BESCHAEFTIGUNG
+  # gefangener_beschaeftigung_id
+  * gefangener_id
+  * beschaeftigung_id
+  * von_datum
+  o bis_datum
+
+
+RISIKOKAT
+  # risikokat_id
+  * code
+  * bezeichnung
+  o beschreibung
+
+
+GEFANGENER_RISIKO
+  # gefangener_risiko_id
+  * gefangener_id
+  * risikokat_id
+  * gueltig_ab
+  o gueltig_bis
+
+
+BESUCH
+  # besuch_id
+  * gefangener_id
+  * besucher_id
+  * raum_id        (Besuchsraum)
+  * besuchsdatum
+  o bemerkung
