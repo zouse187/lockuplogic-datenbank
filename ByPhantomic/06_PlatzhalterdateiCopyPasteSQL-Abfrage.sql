@@ -1,0 +1,1 @@
+-- Platzhalterdatei: Mit STRG+A den Inhalt löschen und anschließend die SQL-Abfrage aus der HTML-Ansicht hier einfügen

@@ -4,6 +4,9 @@
 -- | Zweck: Sauberer Neustart des Schemas vor erneuter Installation           |
 -- | Autor: Phantomic                                                         |
 -- +--------------------------------------------------------------------------+
+-- Kurz erklaert:
+-- - Entfernt zuerst alle Views, dann alle Tabellen (CASCADE CONSTRAINTS).
+-- - Vor Neuinstallation einmal ausfuehren, damit das Schema sauber ist.
 
 DROP VIEW vw_besuche;
 DROP VIEW vw_gefangener_risiko;

@@ -5,6 +5,10 @@
 -- | Autor: Phanotmic / LeonardoRosarioParrino                                |
 -- | Stand: 2024-05-17                                                        |
 -- +--------------------------------------------------------------------------+
+-- Kurz erklaert:
+-- - Fuettert alle Tabellen aus 01_schema.sql mit Demo-Daten.
+-- - Reihenfolge beachtet FK-Abhaengigkeiten (Personen -> Rollen -> Infrastruktur -> Fachobjekte).
+-- - Am Ende COMMIT; kann beliebig erneut geladen werden, wenn vorher 00_drop.sql + 01_schema.sql liefen.
 
 INSERT ALL
     INTO person VALUES (1001, 'Max',    'Berger',  TO_DATE('1985-03-12','YYYY-MM-DD'), 'm', 'Bahnhofstr. 12', '20095', 'Hamburg',  '01515550101', 'max.berger@demo.local')

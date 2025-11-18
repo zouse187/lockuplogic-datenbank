@@ -5,6 +5,11 @@
 -- | Autor: Phanotmic / LeonardoRosarioParrino                                |
 -- | Stand: 2024-05-17                                                        |
 -- +--------------------------------------------------------------------------+
+-- Kurz erklaert:
+-- - Beispielabfragen fuer Alltag: aktuelle Gefangene/Standorte, kritische Zellen,
+--   Gefangene ohne Job, Risikoportfolio, Besuchskalender, Historien, Mitarbeiter,
+--   Plausibilitaetscheck fuer unbelegte Zellen.
+-- - Alle SELECT-only, keine Commits noetig.
 
 SET SERVEROUTPUT ON;
 SET DEFINE OFF;

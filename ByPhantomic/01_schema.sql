@@ -4,6 +4,11 @@
 -- | Autor: Phanotmic / LeonardoRosarioParrino                                |
 -- | Stand: 2024-05-17                                                        |
 -- +--------------------------------------------------------------------------+
+-- Kurz erklaert:
+-- - Legt alle Grundtabellen für Personen, Rollen, Infrastruktur (Standort, Gebaeude, Raum, Zelle)
+--   sowie Fachobjekte (Belegung, Beschaeftigung, Risiko, Besuch) an.
+-- - Reihenfolge ist bereits abhaengigkeitsgerecht; keine Commits noetig.
+-- - Vor Nutzung: ggf. mit 00_drop.sql alles loeschen, dann dieses Skript ausfuehren.
 
 -- Tabelle fuer allgemeine Personendaten
 CREATE TABLE person (
