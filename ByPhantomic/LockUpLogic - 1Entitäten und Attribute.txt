@@ -1,8 +1,23 @@
 ===============================================================================
 ENTITÄTEN UND ATTRIBUTE ( # = Primärschlüssel, * = Pflicht, o = optional )
 ===============================================================================
+Legende:
+# Primärschlüssel
+→ Attribut identifiziert jeden Datensatz eindeutig (id), in der DB als PRIMARY KEY modelliert.
 
+* Pflichtattribut
+→ Attribut muss immer einen Wert haben, in der DB typischerweise NOT NULL.
+
+o Optionales Attribut
+→ Attribut darf leer sein, in der DB sind NULL-Werte erlaubt.
+
+(Subtyp von PERSON)
+→ Spezialisierung: Entität erbt die Schlüssel und Basisattribute von PERSON (1:1-Beziehung, Supertyp/Subtyp).
+
+(Subset RAUM)
+→ Untermenge von RAUM: jeder Datensatz in ZELLE ist gleichzeitig ein RAUM (meist über PK-FK‐Kopplung oder einen Typ-Code im RAUM).
 PERSON
+===============================================================================
   # person_id
   * vorname
   * nachname
