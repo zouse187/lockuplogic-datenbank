@@ -240,7 +240,7 @@
     </footer>
 
     <script>
-        const QUERIES = [
+        const STANDARD_QUERIES = [
             {
                 id: "q1",
                 title: "Abfrage 1 - Aktuell belegte Gefangene mit Standort",
@@ -371,11 +371,168 @@ ORDER BY s.name, r.raumnr;`
             }
         ];
 
+        const COMPLEX_QUERIES = [
+            {
+                id: "k1",
+                title: "Komplexe Abfrage 1 - Kapazitaetsabgleich je Standort/Sicherheitsstufe",
+                description: "Soll/Ist je Standort & Sicherheitsstufe inkl. Auslastung und Fehlzuordnungen.",
+                meta: "Tabellen: zelle, raum, gebaeude, standort, belegung, gefangener",
+                sql: `WITH zellen_kapazitaet AS (
+    SELECT s.name AS standort, z.sicherheitsstufe, SUM(z.max_belegung) AS max_plaetze
+    FROM zelle z
+    JOIN raum r ON r.raum_id = z.raum_id
+    JOIN gebaeude g ON g.gebaeude_id = r.gebaeude_id
+    JOIN standort s ON s.standort_id = g.standort_id
+    GROUP BY s.name, z.sicherheitsstufe
+),
+belegung_aktuell AS (
+    SELECT
+        s.name AS standort,
+        z.sicherheitsstufe,
+        COUNT(DISTINCT b.gefangener_id) AS belegte_plaetze,
+        COUNT(DISTINCT CASE WHEN NVL(gef.sicherheitsstufe, '-') <> NVL(z.sicherheitsstufe, '-') THEN b.gefangener_id END) AS fehlzuordnung_gefangener
+    FROM belegung b
+    JOIN zelle z ON z.zelle_id = b.zelle_id
+    JOIN raum r ON r.raum_id = z.raum_id
+    JOIN gebaeude geb ON geb.gebaeude_id = r.gebaeude_id
+    JOIN standort s ON s.standort_id = geb.standort_id
+    JOIN gefangener gef ON gef.gefangener_id = b.gefangener_id
+    WHERE b.von_datum <= SYSDATE
+      AND (b.bis_datum IS NULL OR b.bis_datum >= SYSDATE)
+    GROUP BY s.name, z.sicherheitsstufe
+),
+kapazitaet_vs_bedarf AS (
+    SELECT
+        COALESCE(k.standort, b.standort) AS standort,
+        COALESCE(k.sicherheitsstufe, b.sicherheitsstufe) AS sicherheitsstufe,
+        NVL(k.max_plaetze, 0) AS max_plaetze,
+        NVL(b.belegte_plaetze, 0) AS belegte_plaetze,
+        NVL(k.max_plaetze, 0) - NVL(b.belegte_plaetze, 0) AS freie_plaetze,
+        NVL(b.fehlzuordnung_gefangener, 0) AS fehlzuordnung_gefangener,
+        CASE WHEN NVL(k.max_plaetze, 0) > 0 THEN ROUND(NVL(b.belegte_plaetze, 0) / k.max_plaetze, 4) END AS auslastungsgrad
+    FROM zellen_kapazitaet k
+    FULL OUTER JOIN belegung_aktuell b
+      ON b.standort = k.standort
+     AND b.sicherheitsstufe = k.sicherheitsstufe
+)
+SELECT
+    standort,
+    sicherheitsstufe,
+    max_plaetze,
+    belegte_plaetze,
+    freie_plaetze,
+    fehlzuordnung_gefangener,
+    auslastungsgrad
+FROM kapazitaet_vs_bedarf
+ORDER BY standort, sicherheitsstufe;`
+            },
+            {
+                id: "k2",
+                title: "Komplexe Abfrage 2 - Zeitraeume mit Ueberlappungen",
+                description: "Findet ueberschneidende Zeitraeume in Belegung und Beschaeftigung pro Gefangener.",
+                meta: "Tabellen: belegung, gefangener_beschaeftigung, gefangener, person",
+                sql: `WITH zeitraeume AS (
+    SELECT
+        'ZELLENBELEGUNG' AS kategorie,
+        b.gefangener_id,
+        b.zelle_id AS referenz_id,
+        b.von_datum,
+        b.bis_datum,
+        LAG(COALESCE(b.bis_datum, DATE '9999-12-31')) OVER (PARTITION BY b.gefangener_id ORDER BY b.von_datum) AS bis_vorher
+    FROM belegung b
+    UNION ALL
+    SELECT
+        'BESCHAEFTIGUNG' AS kategorie,
+        gb.gefangener_id,
+        gb.beschaeftigung_id AS referenz_id,
+        gb.von_datum,
+        gb.bis_datum,
+        LAG(COALESCE(gb.bis_datum, DATE '9999-12-31')) OVER (PARTITION BY gb.gefangener_id ORDER BY gb.von_datum) AS bis_vorher
+    FROM gefangener_beschaeftigung gb
+),
+konflikte AS (
+    SELECT *
+    FROM zeitraeume
+    WHERE bis_vorher IS NOT NULL
+      AND bis_vorher >= von_datum
+),
+personen AS (
+    SELECT g.gefangener_id, p.vorname, p.nachname
+    FROM gefangener g
+    JOIN person p ON p.person_id = g.person_id
+)
+SELECT
+    k.kategorie,
+    k.gefangener_id,
+    per.vorname || ' ' || per.nachname AS gefangener,
+    k.referenz_id,
+    k.bis_vorher AS ende_vorheriger_zeitraum,
+    k.von_datum AS start_ueberlappung,
+    k.bis_datum AS ende_ueberlappung
+FROM konflikte k
+JOIN personen per
+  ON per.gefangener_id = k.gefangener_id
+ORDER BY k.kategorie, k.gefangener_id, k.von_datum;`
+            },
+            {
+                id: "k3",
+                title: "Komplexe Abfrage 3 - 360-Grad Lagebild je Gefangener",
+                description: "Aktueller Standort, aggregiertes Risikoprofil, aktive Taetigkeiten, naechster Besuch inkl. Status.",
+                meta: "Views: vw_gefangener_aktuell, vw_gefangener_risiko, vw_gefangener_beschaeftigung; Tabelle: besuch",
+                sql: `WITH risiko AS (
+    SELECT
+        gefangener_id,
+        LISTAGG(code, ', ') WITHIN GROUP (ORDER BY code) AS risikoprofil
+    FROM vw_gefangener_risiko
+    GROUP BY gefangener_id
+),
+taetigkeiten AS (
+    SELECT
+        gefangener_id,
+        LISTAGG(taetigkeit, ', ') WITHIN GROUP (ORDER BY taetigkeit) AS aktive_taetigkeiten
+    FROM vw_gefangener_beschaeftigung
+    GROUP BY gefangener_id
+),
+naechste_besuche AS (
+    SELECT
+        be.gefangener_id,
+        MIN(be.besuchsdatum) AS naechster_besuch
+    FROM besuch be
+    WHERE be.besuchsdatum >= TRUNC(SYSDATE)
+    GROUP BY be.gefangener_id
+)
+SELECT
+    va.gefangener_id,
+    va.vorname,
+    va.nachname,
+    va.standort,
+    va.gebaeude,
+    va.raumnr,
+    NVL(r.risikoprofil, 'kein aktuelles Risiko hinterlegt') AS risiken,
+    NVL(t.aktive_taetigkeiten, 'keine aktive Taetigkeit') AS taetigkeiten,
+    nb.naechster_besuch,
+    CASE WHEN nb.naechster_besuch IS NOT NULL THEN nb.naechster_besuch - TRUNC(SYSDATE) END AS tage_bis_besuch,
+    CASE
+        WHEN nb.naechster_besuch IS NULL THEN 'Besuch terminieren'
+        WHEN (nb.naechster_besuch - TRUNC(SYSDATE)) <= 3 THEN 'kurzfristiger Termin'
+        ELSE 'Termin geplant'
+    END AS besuchsstatus
+FROM vw_gefangener_aktuell va
+LEFT JOIN risiko r ON r.gefangener_id = va.gefangener_id
+LEFT JOIN taetigkeiten t ON t.gefangener_id = va.gefangener_id
+LEFT JOIN naechste_besuche nb ON nb.gefangener_id = va.gefangener_id
+WHERE va.akt_status = 'inhaftiert'
+ORDER BY va.standort, va.gefangener_id;`
+            }
+        ];
+
+        const ALL_QUERIES = [...STANDARD_QUERIES, ...COMPLEX_QUERIES];
+
         let currentQuery = null;
         const ui = {};
 
         function loadQuery(id) {
-            const query = QUERIES.find((entry) => entry.id === id);
+            const query = ALL_QUERIES.find((entry) => entry.id === id);
             if (!query) {
                 return;
             }
@@ -469,11 +626,24 @@ ORDER BY s.name, r.raumnr;`
             ui.copyButton = document.getElementById("copySql");
             ui.openButton = document.getElementById("openSql");
 
-            QUERIES.forEach((query) => {
-                const option = document.createElement("option");
-                option.value = query.id;
-                option.textContent = query.title;
-                ui.select.appendChild(option);
+            const groups = [
+                { label: "Standard-Abfragen", items: STANDARD_QUERIES },
+                { label: "Komplexe Abfragen", items: COMPLEX_QUERIES }
+            ];
+
+            groups.forEach((group) => {
+                if (!group.items.length) {
+                    return;
+                }
+                const optgroup = document.createElement("optgroup");
+                optgroup.label = group.label;
+                group.items.forEach((query) => {
+                    const option = document.createElement("option");
+                    option.value = query.id;
+                    option.textContent = query.title;
+                    optgroup.appendChild(option);
+                });
+                ui.select.appendChild(optgroup);
             });
 
             ui.select.addEventListener("change", (event) => loadQuery(event.target.value));
@@ -494,8 +664,9 @@ ORDER BY s.name, r.raumnr;`
                 openSqlInNewTab(currentQuery.sql);
             });
 
-            if (QUERIES.length > 0) {
-                loadQuery(QUERIES[0].id);
+            const firstQuery = groups[0]?.items[0];
+            if (firstQuery) {
+                loadQuery(firstQuery.id);
             }
         });
     </script>
