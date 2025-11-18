@@ -44,6 +44,22 @@
             padding: 3rem 1.5rem 2rem;
         }
 
+        .logo-wrap {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .logo-wrap img {
+            width: min(220px, 45vw);
+            height: auto;
+            filter: drop-shadow(0 0 18px rgba(254, 115, 31, 0.25));
+            border-radius: 18px;
+            border: 1px solid var(--brand-border);
+            background: radial-gradient(circle at 30% 30%, rgba(254, 115, 31, 0.06), transparent 45%), #000;
+            padding: 16px;
+        }
+
         header h1 {
             margin: 0;
             font-size: clamp(2rem, 4vw, 2.8rem);
@@ -186,12 +202,15 @@
         }
     </style>
 </head>
-<body>
+    <body>
     <header>
+        <div class="logo-wrap">
+            <img src="logo-lockuplogic.svg" alt="LockUpLogic Logo">
+        </div>
         <h1>LockUpLogic</h1>
         <p>
             Diese kompakte Weboberflaeche dokumentiert saemtliche Beispielabfragen aus dem Oracle-Projekt.
-            Waehle eine Abfrage, lies die Details und kopiere das SQL direkt in deinen SQL Developer – ganz ohne
+            Waehle eine Abfrage, lies die Details und kopiere das SQL direkt in deinen SQL Developer - ganz ohne
             direkten Datenbankzugriff.
         </p>
     </header>

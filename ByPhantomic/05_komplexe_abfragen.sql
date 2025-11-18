@@ -90,6 +90,8 @@ SELECT
     auslastungsgrad
 FROM kapazitaet_vs_bedarf
 ORDER BY standort, sicherheitsstufe;
+-- Ergebnis: Pro Standort & Sicherheitsstufe die Soll-/Ist-Kapazitaet,
+-- freie Plaetze, Auslastung und Zahl der Fehlzuordnungen.
 
 PROMPT ==== Komplexe Abfrage 2: Zeitraeume mit Ueberlappungen (Belegung & Jobs) ====
 -- Kurz erklaert:
@@ -144,6 +146,7 @@ FROM konflikte k
 JOIN personen per
   ON per.gefangener_id = k.gefangener_id
 ORDER BY k.kategorie, k.gefangener_id, k.von_datum;
+-- Ergebnis: Alle Zeitraeume mit Ueberschneidung (Belegung oder Job) pro Gefangener.
 
 PROMPT ==== Komplexe Abfrage 3: 360-Grad Lagebild je Gefangener (Standort, Risiko, Termine) ====
 -- Kurz erklaert:
@@ -200,6 +203,8 @@ LEFT JOIN naechste_besuche nb
   ON nb.gefangener_id = va.gefangener_id
 WHERE va.akt_status = 'inhaftiert'
 ORDER BY va.standort, va.gefangener_id;
+-- Ergebnis: 360-Grad-Ansicht je Gefangener mit Standort, Risiko, aktiven Jobs,
+-- naechstem Besuch und einem einfachen Terminstatus.
 
 PROMPT ==== Ende der komplexen Abfragen ====
 
