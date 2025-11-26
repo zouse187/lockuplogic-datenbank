@@ -18,7 +18,7 @@ o Optionales Attribut
 → Untermenge von RAUM: jeder Datensatz in ZELLE ist gleichzeitig ein RAUM (meist über PK-FK‐Kopplung oder einen Typ-Code im RAUM).
 PERSON
 ===============================================================================
-  # person_id
+  # person_id            
   * vorname
   * nachname
   * geburtsdatum
@@ -58,21 +58,21 @@ STANDORT
 
 
 GEBAEUDE
-  # gebaeude_id
+  # gebaeude_id           //1 oder 2 entsprechend welches standort es ist dann ein buchstabe für das gebaeude beispiel 1.R oder 2.B//
   * standort_id
   * bezeichnung
   o bauart
 
 
 RAUM
-  # raum_id
+  # raum_id              //der key des gebaeudes plus 1 fürs stockwerk und eine 2 zahlen für denn raum beispiel 1.R,2.07//
   * gebaeude_id
   * raumnr
   * typ          (z. B. Zelle, Arbeitsraum, Besuchsraum, …)
 
 
 ZELLE (Subset RAUM)
-  # zelle_id
+  # zelle_id                                  //standort nummer 1,2 Z für zellen gebäude und dann eine zahl fürs stockwerk und 2 für zellen nummer bsp. 1.Z,3.27//
   * raum_id
   * max_belegung
   o sicherheitsstufe (Niedrig / Mittel / Hoch)
@@ -87,7 +87,7 @@ BELEGUNG
 
 
 BESCHAEFTIGUNG
-  # beschaeftigung_id
+  # beschaeftigung_id                        //standort nummer welche beschäftigung bsp.  1, handwerk//           
   * bezeichnung
   o beschreibung
   o ort_raum_id     (Arbeitsraum als RAUM)
@@ -102,7 +102,7 @@ GEFANGENER_BESCHAEFTIGUNG
 
 
 RISIKOKAT
-  # risikokat_id
+  # risikokat_id          //art des risikos und eine zahl für die stärke 1 kleinste 3 größte bsp. sucidal.2 oder agression.1//
   * code
   * bezeichnung
   o beschreibung
