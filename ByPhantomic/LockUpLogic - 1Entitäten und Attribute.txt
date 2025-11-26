@@ -30,14 +30,14 @@ PERSON
   o email (eindeutig)
 
   GEFANGENER (Subtyp von PERSON)
-    # gefangener_id
+    # gefangener_id                            //standort nummer.Pri für prisoner.Name zusammengestellt.gefangenen Nr. bsp. 1.Pri.kennethwahl.12//
     * eintrittsdatum
     o entlassungsdatum
     o sicherheitsstufe  (Niedrig / Mittel / Hoch)
     * akt_status        (inhaftiert / entlassen / verlegt)
 
   ANGESTELLTER (Subtyp von PERSON)
-    # angestellter_id
+    # angestellter_id                          //standort nummer.job buchstabe.name gestellt.arbeiter nr. bsp. 2.A.kennethwahl.27//
     * rolle
     o abteilung
     * einstellungsdatum
@@ -72,7 +72,7 @@ RAUM
 
 
 ZELLE (Subset RAUM)
-  # zelle_id                                  //standort nummer 1,2 Z für zellen gebäude und dann eine zahl fürs stockwerk und 2 für zellen nummer bsp. 1.Z,3.27//
+  # zelle_id                                  
   * raum_id
   * max_belegung
   o sicherheitsstufe (Niedrig / Mittel / Hoch)
@@ -93,8 +93,8 @@ BESCHAEFTIGUNG
   o ort_raum_id     (Arbeitsraum als RAUM)
 
 
-GEFANGENER_BESCHAEFTIGUNG
-  # gefangener_beschaeftigung_id
+GEFANGENER_BESCHAEFTIGUNG 
+  # gefangener_beschaeftigung_id                    //gefangener_id-beschäftigungs_id
   * gefangener_id
   * beschaeftigung_id
   * von_datum
