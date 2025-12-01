@@ -1,0 +1,17 @@
+Alle Änderungen die gemacht wurden nachdem wir das ERD präsentiert haben:
+
+- foreign keys in Entitys rausgemacht
+- Gefangene haben keine Adresse(Strasse, plz, ort) also habe ich Adressen aus Personen zu Besucher und angestellter gemacht 
+- Angestellter Eintritts Datum und Austritts Datum
+- Standort Entity weg
+- bei Gebäude Standort als Attribut wo dann die Adresse rein kommt, weil wir nur zwei Gebäude haben
+- Gebäude und raum selbe primärschlüssel, weil wir zwei Gebäude haben und der Raum somit von Gebäude abhängt
+- das Attribut code aus risikokat raus machen
+- Besucher rekursive realtionship raus
+- angestellter eine rekursive relationship gemacht und als Attribut VORGESETZTER_ID hinzugefügt, damit man in der Tabelle sehen kann wer von wem der Chef ist.
+-RISIKOKAT zu RISIKOKATEGORIE geändert
+-Entitys hinzugefügt:
+	VERURTEILUNG
+	DELIKT
+	ANWALT
+	GEFANGENER_ANWALT

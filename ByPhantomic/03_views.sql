@@ -4,6 +4,12 @@
 -- | Autor: Phanotmic / LeonardoRosarioParrino                                |
 -- | Stand: 2024-05-17                                                        |
 -- +--------------------------------------------------------------------------+
+-- Kurz erklaert:
+-- - vw_gefangener_aktuell: aktueller Standortpfad je Gefangener (inkl. Gebaeude/Raum/Zelle).
+-- - vw_zellen_auslastung: Kennzahlen pro Zelle (belegt/frei/Auslastungsgrad).
+-- - vw_gefangener_beschaeftigung: aktive Beschaeftigungen je Gefangener.
+-- - vw_gefangener_risiko: aktive Risiko-Einstufungen je Gefangener.
+-- - vw_besuche: Besuchstermine inkl. Besucher- und Rauminfos.
 
 -- Aktueller Standort der Gefangenen (inkl. Infrastrukturpfad)
 CREATE OR REPLACE VIEW vw_gefangener_aktuell AS

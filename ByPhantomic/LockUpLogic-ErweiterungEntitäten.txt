@@ -1,0 +1,178 @@
+============================================================
+PHANTOMICBOX DATENBANKEN – ZUSÄTZLICHE ENTITÄTEN
+============================================================
+
+1. VERURTEILUNG
+
+____________________________________________________________
+
+Neue Entität:
+____________________________________________________________
+VERURTEILUNG
+(„Welche Strafe hat welcher Gefangener offiziell bekommen?“ – ergänzt GEFANGENER sinnvoll)
+
+ENTITÄT:
+____________________________________________________________
+VERURTEILUNG
+
+# verurteilung_id
+
+* gefangener_id        (FK → GEFANGENER.gefangener_id)
+* delikt_id            (FK → DELIKT.delikt_id)
+* urteil_datum         (Datum des rechtskräftigen Urteils)
+* strafdauer_monate    (z. B. 36 für 3 Jahre)
+  o strafende_datum      (geplantes Ende der Strafe, kann berechnet werden)
+  o bewährung_flag       (Ja/Nein)
+  o gericht              (z. B. „LG Bielefeld“)
+  o aktenzeichen         (Gerichtsaktenzeichen)
+
+BEZIEHUNGEN (Barker-Notation):
+---
+GEFANGENER ||--o{ VERURTEILUNG
+Von GEFANGENER zu VERURTEILUNG: ein Gefangener kann 0..n Verurteilungen haben (z. B. mehrere Verfahren).
+Von VERURTEILUNG zu GEFANGENER: jede Verurteilung gehört genau zu einem Gefangenen.
+
+DELIKT ||--o{ VERURTEILUNG
+Von DELIKT zu VERURTEILUNG: ein Delikt kann in 0..n Verurteilungen vorkommen.
+Von VERURTEILUNG zu DELIKT: jede Verurteilung bezieht sich auf genau ein Hauptdelikt (vereinfachtes Modell).
+
+____________________________________________________________
+
+2. DELIKT
+
+____________________________________________________________
+
+Neue Entität:
+____________________________________________________________
+DELIKT
+(Katalog der Straftatbestände – erlaubt Auswertungen nach Art der Kriminalität)
+
+ENTITÄT:
+____________________________________________________________
+DELIKT
+
+# delikt_id
+
+* code               (z. B. „§211 StGB“)
+* bezeichnung        (z. B. „Mord“)
+  o beschreibung       (Kurzbeschreibung)
+  o max_strafe_monate  (Maximalstrafe in Monaten, optional)
+
+BEZIEHUNGEN:
+____________________________________________________________
+DELIKT ||--o{ VERURTEILUNG
+(siehe oben, FK delikt_id liegt in VERURTEILUNG)
+
+____________________________________________________________
+
+3. DISZIPLINMASSNAHME
+
+____________________________________________________________
+
+Neue Entität:
+____________________________________________________________
+DISZIPLINMASSNAHME
+(Interne Maßnahmen im Gefängnis – ergänzt Risiko und Belegung um „Verhaltenshistorie“)
+
+ENTITÄT:
+____________________________________________________________
+DISZIPLINMASSNAHME
+
+# massnahme_id
+
+* gefangener_id         (FK → GEFANGENER.gefangener_id)
+  o angestellter_id       (FK → ANGESTELLTER.angestellter_id, wer die Maßnahme verhängt hat)
+  o raum_id               (FK → RAUM.raum_id, z. B. Disziplinarraum / Büro)
+* datum                 (Datum der Maßnahme)
+* typ                   (z. B. „Verwarnung“, „Arrest“, „Einschränkung Besuch“)
+  o dauer_tage            (z. B. 3 Tage Arrest, sonst NULL)
+  o beschreibung          (Freitext, Begründung / Details)
+
+BEZIEHUNGEN:
+____________________________________________________________
+GEFANGENER ||--o{ DISZIPLINMASSNAHME
+Von GEFANGENER zu DISZIPLINMASSNAHME: ein Gefangener kann 0..n Disziplinarmaßnahmen haben.
+Von DISZIPLINMASSNAHME zu GEFANGENER: jede Maßnahme gehört genau zu einem Gefangenen.
+
+ANGESTELLTER o|--o{ DISZIPLINMASSNAHME
+Von ANGESTELLTER zu DISZIPLINMASSNAHME: ein Angestellter kann 0..n Maßnahmen verhängen (oder keine).
+Von DISZIPLINMASSNAHME zu ANGESTELLTER: eine Maßnahme kann 0..1 verantwortliche(n) Angestellte(n) haben (z. B. bei Systemübernahme ohne Personendaten).
+
+RAUM o|--o{ DISZIPLINMASSNAHME
+Von RAUM zu DISZIPLINMASSNAHME: ein Raum kann 0..n Maßnahmen „beherbergen“ (z. B. Arrestzelle, Büro).
+Von DISZIPLINMASSNAHME zu RAUM: eine Maßnahme kann 0..1 Raum zugeordnet sein (z. B. wenn nur Akteneintrag ohne konkreten Ort).
+
+____________________________________________________________
+
+4. ANWALT (Subtyp von BESUCHER)
+
+____________________________________________________________
+
+Neue Entität:
+____________________________________________________________
+ANWALT (Subtyp von BESUCHER)
+
+ANWALT (Subtyp von BESUCHER)
+
+# anwalt_id
+
+* besucher_id      (FK → BESUCHER.besucher_id, 1:1, gleichzeitig PK)
+* kanzlei_name     (Name der Kanzlei)
+  o fachgebiet       (z. B. Strafrecht, Ausländerrecht)
+  o kammer_nummer    (Zulassungs-/Mitgliedsnummer)
+  o telefon_kanzlei
+  o email_kanzlei
+
+Beziehungen (Barker-Notation):
+____________________________________________________________
+BESUCHER ||--o{ ANWALT
+Von BESUCHER zu ANWALT: ein Besucher kann 0..1 Anwalt-Rolle haben.
+Von ANWALT zu BESUCHER: jeder Anwalt ist genau ein Besucher (Person mit zusätzlichen Anwalt-Infos).
+
+Vorteil:
+____________________________________________________________
+Du nutzt dein vorhandenes Modell (PERSON → BESUCHER → BESUCH) weiter, Anwälte sind „besondere Besucher“, ohne die Besuchslogik umzubauen.
+
+____________________________________________________________
+
+5. GEFANGENER_ANWALT (Mandatsbeziehung)
+
+____________________________________________________________
+
+Neue Zuordnungs-Entität:
+____________________________________________________________
+GEFANGENER_ANWALT (Mandatsbeziehung)
+
+ENTITÄT:
+____________________________________________________________
+GEFANGENER_ANWALT
+
+# gefangener_anwalt_id
+
+* gefangener_id      (FK → GEFANGENER.gefangener_id)
+* anwalt_id          (FK → ANWALT.anwalt_id)
+* mandat_ab          (Datum Beginn Mandat)
+  o mandat_bis         (Datum Ende Mandat)
+  o typ                (z. B. „Pflichtverteidiger“, „Wahlverteidiger“)
+  o bemerkung          (z. B. „nur Berufung“, „Nebensache XY“)
+
+BEZIEHUNGEN:
+____________________________________________________________
+GEFANGENER ||--o{ GEFANGENER_ANWALT
+Von GEFANGENER zu GEFANGENER_ANWALT: ein Gefangener kann 0..n Anwälte/Mandate haben.
+Von GEFANGENER_ANWALT zu GEFANGENER: jede Mandatsbeziehung gehört zu genau einem Gefangenen.
+
+ANWALT ||--o{ GEFANGENER_ANWALT
+Von ANWALT zu GEFANGENER_ANWALT: ein Anwalt kann 0..n Gefangene vertreten.
+Von GEFANGENER_ANWALT zu ANWALT: jede Mandatsbeziehung bezieht sich auf genau einen Anwalt.
+
+____________________________________________________________
+
+KURZE ZUSAMMENFASSUNG:
+____________________________________________________________
+Wir haben jetzt neu drin, welche offizielle Strafe ein Gefangener wofür bekommen hat (VERURTEILUNG + DELIKT), also inkl. Urteilsdatum, Dauer und Art des Delikts.
+Mit DISZIPLINMASSNAHME kannst du das Verhalten im Gefängnis abbilden, z. B. wie oft jemand verwarnt oder in Arrest geschickt wurde.
+Über ANWALT und die Zuordnung GEFANGENER_ANWALT siehst du, welcher Anwalt welchen Gefangenen vertritt und seit wann bzw. bis wann.
+Damit werden Auswertungen möglich wie „Gefangene nach Delikt“, „Gefangene mit vielen Disziplinarmaßnahmen“ oder „Anwälte mit den meisten Mandaten im Gefängnis“.
+
+============================================================
