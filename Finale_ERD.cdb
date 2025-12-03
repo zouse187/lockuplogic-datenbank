@@ -560,7 +560,11 @@ NameToCode=Yes
 CheckModel=Yes
 SaveLinks=Yes
 NameToCode=No</a:ModelOptionsText>
+<<<<<<< HEAD
 <a:RepositoryFilename>C:\Users\leona\OneDrive\Dokumente\GitHub\lockuplogic-datenbank\Finale_ERD.cdm</a:RepositoryFilename>
+=======
+<a:RepositoryFilename>C:\Users\manue\Documents\Datenbanken\lockuplogic-datenbank\Finale_ERD.cdm</a:RepositoryFilename>
+>>>>>>> 11c503e75d322be6b2d75a55a288c97b6faa4220
 <c:GeneratedModels>
 <o:Shortcut Id="o3">
 <a:ObjectID>10E1F385-968F-4471-B69C-E016CDD617DC</a:ObjectID>
@@ -1307,7 +1311,11 @@ Shadow=0
 <o:RelationshipSymbol Id="o6">
 <a:CreationDate>1763410351</a:CreationDate>
 <a:ModificationDate>1764600030</a:ModificationDate>
+<<<<<<< HEAD
 <a:Rect>((244228,50527), (290806,114825))</a:Rect>
+=======
+<a:Rect>((244228,50527), (290806,114892))</a:Rect>
+>>>>>>> 11c503e75d322be6b2d75a55a288c97b6faa4220
 <a:ListOfPoints>((244628,112986),(283126,112986),(283126,50927))</a:ListOfPoints>
 <a:CornerStyle>1</a:CornerStyle>
 <a:ArrowStyle>55</a:ArrowStyle>
@@ -1338,7 +1346,11 @@ Relationship.Entity2ToEntity1RoleDominant 1</a:SymbolContent>
 <o:RelationshipSymbol Id="o10">
 <a:CreationDate>1763410351</a:CreationDate>
 <a:ModificationDate>1764598172</a:ModificationDate>
+<<<<<<< HEAD
 <a:Rect>((241230,118362), (261267,156079))</a:Rect>
+=======
+<a:Rect>((241850,118362), (262077,156077))</a:Rect>
+>>>>>>> 11c503e75d322be6b2d75a55a288c97b6faa4220
 <a:ListOfPoints>((253650,118762),(253650,154171),(242250,154171))</a:ListOfPoints>
 <a:CornerStyle>1</a:CornerStyle>
 <a:ArrowStyle>55</a:ArrowStyle>
@@ -1371,7 +1383,11 @@ Relationship.Entity2ToEntity1RoleDominant 1</a:SymbolContent>
 <a:ModificationDate>1764674684</a:ModificationDate>
 <a:SourceTextOffset>(-6416, 1119)</a:SourceTextOffset>
 <a:DestinationTextOffset>(6005, 166)</a:DestinationTextOffset>
+<<<<<<< HEAD
 <a:Rect>((249283,116453), (290970,124085))</a:Rect>
+=======
+<a:Rect>((249283,116451), (290970,124083))</a:Rect>
+>>>>>>> 11c503e75d322be6b2d75a55a288c97b6faa4220
 <a:ListOfPoints>((290570,122018),(267469,122018),(267469,117258),(249683,117258))</a:ListOfPoints>
 <a:CornerStyle>1</a:CornerStyle>
 <a:ArrowStyle>14080</a:ArrowStyle>
@@ -1435,7 +1451,11 @@ Relationship.Entity2ToEntity1RoleDominant 1</a:SymbolContent>
 <a:CreationDate>1763410351</a:CreationDate>
 <a:ModificationDate>1764674953</a:ModificationDate>
 <a:DestinationTextOffset>(3893, -1107)</a:DestinationTextOffset>
+<<<<<<< HEAD
 <a:Rect>((166258,84505), (197591,109011))</a:Rect>
+=======
+<a:Rect>((166258,85044), (197591,109011))</a:Rect>
+>>>>>>> 11c503e75d322be6b2d75a55a288c97b6faa4220
 <a:ListOfPoints>((197191,86017),(170135,86017),(170135,108611))</a:ListOfPoints>
 <a:CornerStyle>1</a:CornerStyle>
 <a:ArrowStyle>55</a:ArrowStyle>
@@ -1466,7 +1486,11 @@ Relationship.Entity2ToEntity1RoleDominant 1</a:SymbolContent>
 <o:RelationshipSymbol Id="o23">
 <a:CreationDate>1763410351</a:CreationDate>
 <a:ModificationDate>1764599115</a:ModificationDate>
+<<<<<<< HEAD
 <a:Rect>((195844,53606), (269405,62564))</a:Rect>
+=======
+<a:Rect>((195844,53660), (269405,62618))</a:Rect>
+>>>>>>> 11c503e75d322be6b2d75a55a288c97b6faa4220
 <a:ListOfPoints>((269005,55593),(232937,55593),(232937,60712),(196244,60712))</a:ListOfPoints>
 <a:CornerStyle>1</a:CornerStyle>
 <a:ArrowStyle>55</a:ArrowStyle>
@@ -1498,7 +1522,11 @@ Relationship.Entity2ToEntity1RoleDominant 1</a:SymbolContent>
 <a:CreationDate>1763410351</a:CreationDate>
 <a:ModificationDate>1764674946</a:ModificationDate>
 <a:SourceTextOffset>(-3522, -2670)</a:SourceTextOffset>
+<<<<<<< HEAD
 <a:Rect>((152395,60095), (200642,107387))</a:Rect>
+=======
+<a:Rect>((152395,60415), (200642,107387))</a:Rect>
+>>>>>>> 11c503e75d322be6b2d75a55a288c97b6faa4220
 <a:ListOfPoints>((163657,106987),(163657,61615),(200242,61615))</a:ListOfPoints>
 <a:CornerStyle>1</a:CornerStyle>
 <a:ArrowStyle>55</a:ArrowStyle>
@@ -1530,7 +1558,7 @@ Relationship.Entity2ToEntity1RoleDominant 1</a:SymbolContent>
 <a:CreationDate>1763410351</a:CreationDate>
 <a:ModificationDate>1764674736</a:ModificationDate>
 <a:DestinationTextOffset>(-4073, -510)</a:DestinationTextOffset>
-<a:Rect>((196791,85617), (219193,110322))</a:Rect>
+<a:Rect>((196791,85617), (221173,110322))</a:Rect>
 <a:ListOfPoints>((197191,86017),(209681,86017),(209681,109922))</a:ListOfPoints>
 <a:CornerStyle>1</a:CornerStyle>
 <a:ArrowStyle>55</a:ArrowStyle>
@@ -1593,7 +1621,11 @@ Relationship.Entity2ToEntity1RoleDominant 1</a:SymbolContent>
 <o:RelationshipSymbol Id="o34">
 <a:CreationDate>1763410351</a:CreationDate>
 <a:ModificationDate>1764674566</a:ModificationDate>
+<<<<<<< HEAD
 <a:Rect>((212848,101292), (252216,109357))</a:Rect>
+=======
+<a:Rect>((214158,101328), (252216,109357))</a:Rect>
+>>>>>>> 11c503e75d322be6b2d75a55a288c97b6faa4220
 <a:ListOfPoints>((214558,108957),(214558,103261),(251816,103261))</a:ListOfPoints>
 <a:CornerStyle>1</a:CornerStyle>
 <a:ArrowStyle>55</a:ArrowStyle>
@@ -1624,7 +1656,11 @@ Relationship.Entity2ToEntity1RoleDominant 1</a:SymbolContent>
 <o:RelationshipSymbol Id="o36">
 <a:CreationDate>1763410351</a:CreationDate>
 <a:ModificationDate>1764599098</a:ModificationDate>
+<<<<<<< HEAD
 <a:Rect>((184742,48769), (269405,52608))</a:Rect>
+=======
+<a:Rect>((184742,48916), (269405,52755))</a:Rect>
+>>>>>>> 11c503e75d322be6b2d75a55a288c97b6faa4220
 <a:ListOfPoints>((269005,50849),(185142,50849))</a:ListOfPoints>
 <a:CornerStyle>1</a:CornerStyle>
 <a:ArrowStyle>55</a:ArrowStyle>
@@ -1655,7 +1691,11 @@ Relationship.Entity2ToEntity1RoleDominant 1</a:SymbolContent>
 <o:RelationshipSymbol Id="o39">
 <a:CreationDate>1763410351</a:CreationDate>
 <a:ModificationDate>1764599098</a:ModificationDate>
+<<<<<<< HEAD
 <a:Rect>((185464,37157), (249001,48663))</a:Rect>
+=======
+<a:Rect>((185464,37157), (247661,48815))</a:Rect>
+>>>>>>> 11c503e75d322be6b2d75a55a288c97b6faa4220
 <a:ListOfPoints>((247261,37557),(247261,46909),(185864,46909))</a:ListOfPoints>
 <a:CornerStyle>1</a:CornerStyle>
 <a:ArrowStyle>55</a:ArrowStyle>
@@ -1717,7 +1757,11 @@ Relationship.Entity2ToEntity1RoleDominant 1</a:SymbolContent>
 <o:RelationshipSymbol Id="o45">
 <a:CreationDate>1763410351</a:CreationDate>
 <a:ModificationDate>1764674827</a:ModificationDate>
+<<<<<<< HEAD
 <a:Rect>((297593,86528), (319394,119950))</a:Rect>
+=======
+<a:Rect>((297593,86528), (319394,119954))</a:Rect>
+>>>>>>> 11c503e75d322be6b2d75a55a288c97b6faa4220
 <a:ListOfPoints>((297993,118048),(311504,118048),(311504,86993))</a:ListOfPoints>
 <a:CornerStyle>1</a:CornerStyle>
 <a:ArrowStyle>55</a:ArrowStyle>
@@ -1749,7 +1793,11 @@ Relationship.Entity2ToEntity1RoleDominant 1</a:SymbolContent>
 <a:CreationDate>1763410351</a:CreationDate>
 <a:ModificationDate>1764674827</a:ModificationDate>
 <a:SourceTextOffset>(6636, -1013)</a:SourceTextOffset>
+<<<<<<< HEAD
 <a:Rect>((200079,82988), (308468,86173))</a:Rect>
+=======
+<a:Rect>((200079,83040), (308468,86173))</a:Rect>
+>>>>>>> 11c503e75d322be6b2d75a55a288c97b6faa4220
 <a:ListOfPoints>((200479,84982),(252503,84982),(252503,84973),(308068,84973))</a:ListOfPoints>
 <a:CornerStyle>1</a:CornerStyle>
 <a:ArrowStyle>55</a:ArrowStyle>
@@ -1782,7 +1830,11 @@ Relationship.Entity2ToEntity1RoleDominant 1</a:SymbolContent>
 <a:ModificationDate>1764674345</a:ModificationDate>
 <a:SourceTextWidth>7781</a:SourceTextWidth>
 <a:DestinationTextWidth>14027</a:DestinationTextWidth>
+<<<<<<< HEAD
 <a:Rect>((218528,153286), (232554,158272))</a:Rect>
+=======
+<a:Rect>((218528,153286), (232554,158264))</a:Rect>
+>>>>>>> 11c503e75d322be6b2d75a55a288c97b6faa4220
 <a:ListOfPoints>((231764,154489),(231764,157418),(221276,157418),(221276,154486),(228284,154486))</a:ListOfPoints>
 <a:CornerStyle>1</a:CornerStyle>
 <a:ArrowStyle>55</a:ArrowStyle>
@@ -1827,7 +1879,11 @@ DESTINATION 0 Arial,8,N</a:FontList>
 <o:RelationshipSymbol Id="o54">
 <a:CreationDate>1764178781</a:CreationDate>
 <a:ModificationDate>1764599073</a:ModificationDate>
+<<<<<<< HEAD
 <a:Rect>((278874,29787), (308120,33626))</a:Rect>
+=======
+<a:Rect>((278874,29811), (308120,33650))</a:Rect>
+>>>>>>> 11c503e75d322be6b2d75a55a288c97b6faa4220
 <a:ListOfPoints>((307720,31743),(279274,31743))</a:ListOfPoints>
 <a:CornerStyle>1</a:CornerStyle>
 <a:ArrowStyle>55</a:ArrowStyle>
@@ -1849,7 +1905,11 @@ DESTINATION 0 Arial,8,N</a:FontList>
 <o:RelationshipSymbol Id="o57">
 <a:CreationDate>1764179741</a:CreationDate>
 <a:ModificationDate>1764179767</a:ModificationDate>
+<<<<<<< HEAD
 <a:Rect>((289198,120186), (325088,122520))</a:Rect>
+=======
+<a:Rect>((289198,120180), (325088,122514))</a:Rect>
+>>>>>>> 11c503e75d322be6b2d75a55a288c97b6faa4220
 <a:ListOfPoints>((289598,121088),(311689,121088),(311689,121153),(324688,121153))</a:ListOfPoints>
 <a:CornerStyle>1</a:CornerStyle>
 <a:ArrowStyle>0</a:ArrowStyle>
@@ -1916,7 +1976,11 @@ DESTINATION 0 Arial,8,N</a:FontList>
 <o:RelationshipSymbol Id="o65">
 <a:CreationDate>1764600080</a:CreationDate>
 <a:ModificationDate>1764600080</a:ModificationDate>
+<<<<<<< HEAD
 <a:Rect>((226297,59363), (272356,73589))</a:Rect>
+=======
+<a:Rect>((226297,59416), (272356,73589))</a:Rect>
+>>>>>>> 11c503e75d322be6b2d75a55a288c97b6faa4220
 <a:ListOfPoints>((233797,73189),(233797,61349),(271956,61349))</a:ListOfPoints>
 <a:CornerStyle>1</a:CornerStyle>
 <a:ArrowStyle>14080</a:ArrowStyle>
@@ -1939,7 +2003,11 @@ DESTINATION 0 Arial,8,N</a:FontList>
 <o:RelationshipSymbol Id="o68">
 <a:CreationDate>1764600092</a:CreationDate>
 <a:ModificationDate>1764674442</a:ModificationDate>
+<<<<<<< HEAD
 <a:Rect>((192714,69038), (227766,72974))</a:Rect>
+=======
+<a:Rect>((192714,69092), (227766,73028))</a:Rect>
+>>>>>>> 11c503e75d322be6b2d75a55a288c97b6faa4220
 <a:ListOfPoints>((227366,71025),(211185,71025),(211185,71122),(193114,71122))</a:ListOfPoints>
 <a:CornerStyle>1</a:CornerStyle>
 <a:ArrowStyle>14080</a:ArrowStyle>
@@ -1962,7 +2030,11 @@ DESTINATION 0 Arial,8,N</a:FontList>
 <o:RelationshipSymbol Id="o71">
 <a:CreationDate>1764600294</a:CreationDate>
 <a:ModificationDate>1764674449</a:ModificationDate>
+<<<<<<< HEAD
 <a:Rect>((190591,73274), (227527,84138))</a:Rect>
+=======
+<a:Rect>((190591,73331), (227527,84138))</a:Rect>
+>>>>>>> 11c503e75d322be6b2d75a55a288c97b6faa4220
 <a:ListOfPoints>((226489,75264),(198391,75264),(198391,83738))</a:ListOfPoints>
 <a:CornerStyle>1</a:CornerStyle>
 <a:ArrowStyle>14080</a:ArrowStyle>
@@ -1985,7 +2057,11 @@ DESTINATION 0 Arial,8,N</a:FontList>
 <o:RelationshipSymbol Id="o73">
 <a:CreationDate>1764601044</a:CreationDate>
 <a:ModificationDate>1764601227</a:ModificationDate>
+<<<<<<< HEAD
 <a:Rect>((215735,117905), (246212,139189))</a:Rect>
+=======
+<a:Rect>((215735,117905), (246212,139202))</a:Rect>
+>>>>>>> 11c503e75d322be6b2d75a55a288c97b6faa4220
 <a:ListOfPoints>((238562,118305),(238562,137296),(216135,137296))</a:ListOfPoints>
 <a:CornerStyle>1</a:CornerStyle>
 <a:ArrowStyle>55</a:ArrowStyle>
@@ -2008,7 +2084,11 @@ DESTINATION 0 Arial,8,N</a:FontList>
 <o:RelationshipSymbol Id="o76">
 <a:CreationDate>1764601128</a:CreationDate>
 <a:ModificationDate>1764601128</a:ModificationDate>
+<<<<<<< HEAD
 <a:Rect>((210843,116549), (241189,125190))</a:Rect>
+=======
+<a:Rect>((210843,116566), (241189,125190))</a:Rect>
+>>>>>>> 11c503e75d322be6b2d75a55a288c97b6faa4220
 <a:ListOfPoints>((234739,117059),(212043,117059),(212043,124790))</a:ListOfPoints>
 <a:CornerStyle>1</a:CornerStyle>
 <a:ArrowStyle>55</a:ArrowStyle>
@@ -2077,7 +2157,11 @@ DESTINATION 0 Arial,8,N</a:FontList>
 <o:RelationshipSymbol Id="o84">
 <a:CreationDate>1764665676</a:CreationDate>
 <a:ModificationDate>1764665676</a:ModificationDate>
+<<<<<<< HEAD
 <a:Rect>((159060,141890), (185694,157228))</a:Rect>
+=======
+<a:Rect>((159060,141885), (185694,157228))</a:Rect>
+>>>>>>> 11c503e75d322be6b2d75a55a288c97b6faa4220
 <a:ListOfPoints>((180002,142858),(166620,142858),(166620,156316))</a:ListOfPoints>
 <a:CornerStyle>1</a:CornerStyle>
 <a:ArrowStyle>20</a:ArrowStyle>
@@ -2123,7 +2207,11 @@ DESTINATION 0 Arial,8,N</a:FontList>
 <o:RelationshipSymbol Id="o90">
 <a:CreationDate>1764665774</a:CreationDate>
 <a:ModificationDate>1764674256</a:ModificationDate>
+<<<<<<< HEAD
 <a:Rect>((130870,157224), (158220,160339))</a:Rect>
+=======
+<a:Rect>((130870,157224), (158220,160330))</a:Rect>
+>>>>>>> 11c503e75d322be6b2d75a55a288c97b6faa4220
 <a:ListOfPoints>((157820,158461),(150163,158461),(150163,158424),(131270,158424))</a:ListOfPoints>
 <a:CornerStyle>1</a:CornerStyle>
 <a:ArrowStyle>20</a:ArrowStyle>
