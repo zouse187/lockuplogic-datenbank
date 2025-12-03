@@ -1,4 +1,4 @@
--- +--------------------------------------------------------------------------+
+ -- +--------------------------------------------------------------------------+
 -- | LockUpLogic - Gefaengnisverwaltung (IFM-1.3 Datenbanken)                 |
 -- | Skript: 04_queries.sql - Beispielabfragen                                |
 -- | Grundlage: 01_schema.sql + 03_views.sql                                  |
@@ -13,6 +13,44 @@
 
 SET SERVEROUTPUT ON;
 SET DEFINE OFF;
+SET LINESIZE 150;
+SET PAGESIZE 50000;
+SET NEWPAGE 0;
+SET TRIMSPOOL ON;
+SET TRIMOUT ON;
+SET TAB OFF;
+SET COLSEP ' | ';
+
+COLUMN gefangener_id   FORMAT 999999;
+COLUMN verurteilung_id FORMAT 999999;
+COLUMN person_id       FORMAT 999999;
+COLUMN besuch_id       FORMAT 999999;
+COLUMN lieferung_id    FORMAT 999999;
+COLUMN lieferant_id    FORMAT 999999;
+COLUMN anwalt_id       FORMAT 999999;
+
+COLUMN vorname         FORMAT A18;
+COLUMN nachname        FORMAT A18;
+COLUMN gefangener      FORMAT A24;
+COLUMN gefangener_name FORMAT A24;
+COLUMN mitarbeiter     FORMAT A26;
+COLUMN anwalt          FORMAT A26;
+
+COLUMN standort        FORMAT A12;
+COLUMN gebaeude        FORMAT A14;
+COLUMN raumnr          FORMAT A10;
+COLUMN sicherheitsstufe FORMAT A10;
+COLUMN risiko          FORMAT A10;
+COLUMN code            FORMAT A6;
+COLUMN bezeichnung     FORMAT A24;
+COLUMN delikt          FORMAT A24;
+COLUMN delikt_code     FORMAT A10;
+COLUMN status          FORMAT A12;
+COLUMN profil          FORMAT A80;
+COLUMN therapieart     FORMAT A20;
+COLUMN therapie_kategorie FORMAT A12;
+COLUMN lieferant       FORMAT A22;
+COLUMN artikel         FORMAT A22;
 
 PROMPT ==== Abfrage 1: Aktuell belegte Gefangene mit Standort ====
 SELECT *
@@ -117,6 +155,132 @@ LEFT JOIN belegung b
 WHERE b.zelle_id IS NULL
 ORDER BY s.name, r.raumnr;
 -- Ergebnis: Zellen mit Kapazitaet > 0, die aktuell nicht belegt sind.
+
+PROMPT ==== Abfrage 9: Verurteilungen und Restlaufzeit je Gefangener ====
+SELECT gefangener_id,
+       vorname || ' ' || nachname AS gefangener,
+       delikt_code,
+       delikt,
+       urteil_datum,
+       strafdauer_monate,
+       strafende_berechnet,
+       resttage_bis_strafende,
+       bewaehrung_flag
+FROM vw_gefangener_strafen
+ORDER BY resttage_bis_strafende NULLS LAST, strafdauer_monate DESC;
+-- Ergebnis: Alle Verurteilungen inkl. Delikt, Dauer und verbleibender Restlaufzeit.
+
+PROMPT ==== Abfrage 10: Disziplinarmassnahmen der letzten 180 Tage ====
+SELECT gefangener_id,
+       gefangener_name,
+       COUNT(*) AS anzahl_massnahmen,
+       LISTAGG(typ || ' (' || TO_CHAR(datum, 'YYYY-MM-DD') || ')', '; ')
+           WITHIN GROUP (ORDER BY datum DESC) AS details
+FROM vw_gefangener_disziplin
+WHERE datum >= TRUNC(SYSDATE) - 180
+GROUP BY gefangener_id, gefangener_name
+ORDER BY anzahl_massnahmen DESC, gefangener_id;
+-- Ergebnis: Uebersicht, wie viele Disziplinarmaassnahmen ein Gefangener in den letzten 180 Tagen hatte.
+
+PROMPT ==== Abfrage 11: Bildungsprofil je Person ====
+SELECT person_id,
+       vorname || ' ' || nachname AS name,
+       LISTAGG(kategorie || ': ' || NVL(station, 'ohne Station') || ' [' || abschluss || ']',
+               ' | ')
+           WITHIN GROUP (ORDER BY kategorie, station) AS profil
+FROM vw_person_bildung
+GROUP BY person_id, vorname, nachname
+ORDER BY name;
+-- Ergebnis: Verdichtetes Bildungsprofil (Schule + Ausbildung) je Person.
+
+PROMPT ==== Abfrage 12: Lieferwerte pro Standort und Lieferant ====
+WITH lieferbasis AS (
+    SELECT l.*,
+           ROW_NUMBER() OVER (PARTITION BY lieferung_id ORDER BY lieferposition_id) AS rn
+    FROM vw_lieferungen_uebersicht l
+)
+SELECT standort,
+       lieferant,
+       status,
+       COUNT(DISTINCT lieferung_id) AS lieferungen,
+       SUM(positionswert) AS positionswert_summe,
+       SUM(CASE WHEN rn = 1 THEN gesamtwert_lieferung END) AS lieferwert_summe
+FROM lieferbasis
+GROUP BY standort, lieferant, status
+ORDER BY standort, lieferant, status;
+-- Ergebnis: Lieferungen mit Wertausweis pro Standort/Lieferant/Status (ohne doppelte Summen pro Lieferung).
+
+PROMPT ==== Abfrage 13: Therapieplan kommende 30 Tage ====
+SELECT gefangener_id,
+       gefangener_name,
+       therapieart,
+       therapie_kategorie,
+       datum,
+       status,
+       therapeut,
+       raumnr,
+       standort
+FROM vw_gefangener_therapie
+WHERE datum BETWEEN TRUNC(SYSDATE) AND TRUNC(SYSDATE) + 30
+ORDER BY datum, gefangener_name;
+-- Ergebnis: Anstehende Therapietermine inklusive Raum und Therapeut.
+
+PROMPT ==== Abfrage 14: Mandate je Anwalt ====
+SELECT ga.anwalt_id,
+       pers.vorname || ' ' || pers.nachname AS anwalt,
+       a.kanzlei_name,
+       COUNT(*) AS mandatsanzahl,
+       COUNT(CASE WHEN ga.mandat_bis IS NULL OR ga.mandat_bis >= TRUNC(SYSDATE) THEN 1 END) AS aktive_mandate
+FROM gefangener_anwalt ga
+JOIN anwalt a
+  ON a.anwalt_id = ga.anwalt_id
+JOIN besucher b
+  ON b.besucher_id = a.besucher_id
+JOIN person pers
+  ON pers.person_id = b.person_id
+GROUP BY ga.anwalt_id, pers.vorname, pers.nachname, a.kanzlei_name
+ORDER BY mandatsanzahl DESC, anwalt;
+-- Ergebnis: Mandatsauslastung je Anwalt inkl. Anzahl aktuell laufender Mandate.
+
+PROMPT ==== Abfrage 15: Mandate mit Besuchshistorie der Anwaelte ====
+SELECT ga.gefangener_id,
+       gper.vorname || ' ' || gper.nachname AS gefangener,
+       ga.anwalt_id,
+       aper.vorname || ' ' || aper.nachname AS anwalt,
+       ga.typ,
+       ga.mandat_ab,
+       ga.mandat_bis,
+       COUNT(be.besuch_id) AS besuche_im_mandat
+FROM gefangener_anwalt ga
+JOIN gefangener g ON g.gefangener_id = ga.gefangener_id
+JOIN person gper   ON gper.person_id = g.person_id
+JOIN anwalt a      ON a.anwalt_id = ga.anwalt_id
+JOIN besucher b    ON b.besucher_id = a.besucher_id
+JOIN person aper   ON aper.person_id = b.person_id
+LEFT JOIN besuch be
+  ON be.gefangener_id = ga.gefangener_id
+ AND be.besucher_id  = b.besucher_id
+ AND be.besuchsdatum BETWEEN ga.mandat_ab AND NVL(ga.mandat_bis, DATE '9999-12-31')
+GROUP BY ga.gefangener_id, gper.vorname, gper.nachname,
+         ga.anwalt_id, aper.vorname, aper.nachname,
+         ga.typ, ga.mandat_ab, ga.mandat_bis
+ORDER BY besuche_im_mandat DESC, ga.gefangener_id;
+-- Ergebnis: Mandate inkl. Anzahl der Besuche durch den Anwalt innerhalb der Mandatslaufzeit.
+
+PROMPT ==== Abfrage 16: Anteil stornierter Lieferungen je Lieferant/Standort ====
+WITH lieferbasis AS (
+    SELECT DISTINCT lieferung_id, lieferant, standort, status
+    FROM vw_lieferungen_uebersicht
+)
+SELECT standort,
+       lieferant,
+       COUNT(*) AS lieferungen,
+       SUM(CASE WHEN status = 'storniert' THEN 1 END) AS storniert,
+       ROUND(SUM(CASE WHEN status = 'storniert' THEN 1 END)/COUNT(*) ,4) AS storno_quote
+FROM lieferbasis
+GROUP BY standort, lieferant
+ORDER BY storno_quote DESC, lieferungen DESC;
+-- Ergebnis: Storno-Quote pro Lieferant/Standort.
 
 PROMPT ==== Ende der Beispielabfragen ====
 -- Keine COMMITs erforderlich, alle Statements sind SELECTs.
