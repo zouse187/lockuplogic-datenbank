@@ -16,6 +16,37 @@
 
 SET SERVEROUTPUT ON;
 SET DEFINE OFF;
+-- Ausgabe kompakter formatieren
+SET LINESIZE 150;
+SET PAGESIZE 50000;
+SET NEWPAGE 0;
+SET TRIMSPOOL ON;
+SET TRIMOUT ON;
+SET TAB OFF;
+SET COLSEP ' | ';
+
+COLUMN gefangener_id        FORMAT 999999;
+COLUMN gefangener           FORMAT A24;
+COLUMN vorname              FORMAT A16;
+COLUMN nachname             FORMAT A16;
+COLUMN standort             FORMAT A12;
+COLUMN gebaeude             FORMAT A14;
+COLUMN raumnr               FORMAT A10;
+COLUMN sicherheitsstufe     FORMAT A10;
+COLUMN risikocodes          FORMAT A26;
+COLUMN risikoprofil         FORMAT A26;
+COLUMN aktive_taetigkeiten  FORMAT A26;
+COLUMN taetigkeiten         FORMAT A26;
+COLUMN verurteilungen       FORMAT 9999;
+COLUMN straf_monate         FORMAT 999999;
+COLUMN therapien            FORMAT 9999;
+COLUMN therapie_min         FORMAT 999999;
+COLUMN therapie_status      FORMAT A18;
+COLUMN gefangener_name      FORMAT A24;
+COLUMN therapieart          FORMAT A20;
+COLUMN therapie_kategorie   FORMAT A12;
+COLUMN lieferant            FORMAT A22;
+COLUMN status               FORMAT A12;
 
 PROMPT ==== Komplexe Abfrage 1: Kapazitaetsabgleich je Standort und Sicherheitsstufe ====
 -- Kurz erklaert:
@@ -205,6 +236,210 @@ WHERE va.akt_status = 'inhaftiert'
 ORDER BY va.standort, va.gefangener_id;
 -- Ergebnis: 360-Grad-Ansicht je Gefangener mit Standort, Risiko, aktiven Jobs,
 -- naechstem Besuch und einem einfachen Terminstatus.
+
+PROMPT ==== Komplexe Abfrage 4: Ranking nach Gesamtstrafdauer und Delikten ====
+-- Kurz erklaert:
+-- - Aggregiert alle Verurteilungen pro Gefangener.
+-- - Bildet ein Ranking nach kumulierter Strafdauer und zeigt Restlaufzeit.
+WITH strafsumme AS (
+    SELECT
+        gefangener_id,
+        vorname,
+        nachname,
+        SUM(strafdauer_monate) AS gesamt_monate,
+        COUNT(*) AS verurteilungen,
+        MAX(resttage_bis_strafende) AS resttage_max
+    FROM vw_gefangener_strafen
+    GROUP BY gefangener_id, vorname, nachname
+),
+ranking AS (
+    SELECT
+        s.*,
+        DENSE_RANK() OVER (ORDER BY gesamt_monate DESC) AS rang_strafdauer,
+        NTILE(3) OVER (ORDER BY gesamt_monate DESC) AS tercile_strafdauer
+    FROM strafsumme s
+)
+SELECT
+    rang_strafdauer,
+    gefangener_id,
+    vorname || ' ' || nachname AS gefangener,
+    gesamt_monate,
+    verurteilungen,
+    resttage_max,
+    tercile_strafdauer
+FROM ranking
+ORDER BY rang_strafdauer, gefangener_id;
+-- Ergebnis: Ranking der Gefangenen nach kumulierter Strafdauer und Anzahl Verurteilungen.
+
+PROMPT ==== Komplexe Abfrage 5: Rollierende Disziplinarbelastung (3 Monate) ====
+-- Kurz erklaert:
+-- - Zaehlt Disziplinarmassnahmen pro Monat.
+-- - Bildet rollierende 3-Monats-Summen per Window-Funktion.
+WITH dm_monat AS (
+    SELECT
+        gefangener_id,
+        TRUNC(datum, 'MM') AS periode,
+        COUNT(*) AS massnahmen_monat
+    FROM disziplinmassnahme
+    GROUP BY gefangener_id, TRUNC(datum, 'MM')
+),
+rolling AS (
+    SELECT
+        gefangener_id,
+        periode,
+        massnahmen_monat,
+        SUM(massnahmen_monat) OVER (
+            PARTITION BY gefangener_id
+            ORDER BY periode
+            ROWS BETWEEN 2 PRECEDING AND CURRENT ROW
+        ) AS massnahmen_rollierend_3m
+    FROM dm_monat
+)
+SELECT
+    r.gefangener_id,
+    p.vorname || ' ' || p.nachname AS gefangener,
+    TO_CHAR(r.periode, 'YYYY-MM') AS periode,
+    r.massnahmen_monat,
+    r.massnahmen_rollierend_3m
+FROM rolling r
+JOIN gefangener g
+  ON g.gefangener_id = r.gefangener_id
+JOIN person p
+  ON p.person_id = g.person_id
+ORDER BY r.gefangener_id, r.periode;
+-- Ergebnis: Rollierende 3-Monats-Summe der Disziplinarmassnahmen je Gefangener.
+
+PROMPT ==== Komplexe Abfrage 6: Lieferwerte und Ranking pro Standort ====
+-- Kurz erklaert:
+-- - Nutzt die Liefer-View, fasst Wert je Lieferung zusammen.
+-- - Ranking und Prozent-Rank pro Standort, Anteil am Standort-Volumen.
+WITH lieferwerte AS (
+    SELECT
+        lieferung_id,
+        standort,
+        lieferant,
+        status,
+        MAX(gesamtwert_lieferung) AS gesamtwert
+    FROM vw_lieferungen_uebersicht
+    GROUP BY lieferung_id, standort, lieferant, status
+),
+ranking AS (
+    SELECT
+        lw.*,
+        DENSE_RANK() OVER (PARTITION BY standort ORDER BY gesamtwert DESC) AS wert_rang,
+        PERCENT_RANK() OVER (PARTITION BY standort ORDER BY gesamtwert) AS wert_percentile
+    FROM lieferwerte lw
+),
+standort_summe AS (
+    SELECT standort, SUM(gesamtwert) AS gesamtwert_standort
+    FROM ranking
+    GROUP BY standort
+)
+SELECT
+    r.standort,
+    r.lieferung_id,
+    r.lieferant,
+    r.status,
+    r.gesamtwert,
+    ROUND(r.gesamtwert / ss.gesamtwert_standort, 4) AS anteil_standort,
+    r.wert_rang,
+    r.wert_percentile
+FROM ranking r
+JOIN standort_summe ss
+  ON ss.standort = r.standort
+ORDER BY r.standort, r.wert_rang, r.lieferung_id;
+-- Ergebnis: Wert-Ranking der Lieferungen pro Standort samt Anteil am Gesamtvolumen.
+
+PROMPT ==== Komplexe Abfrage 7: Bildungsprofil vs. Therapieintensitaet ====
+-- Kurz erklaert:
+-- - Zaehlt Bildungsstationen pro Person.
+-- - Stellt diesen Wert den Therapiesitzungen und -minuten je Gefangener gegenueber.
+WITH bildung AS (
+    SELECT
+        person_id,
+        COUNT(*) AS bildungseintraege
+    FROM vw_person_bildung
+    GROUP BY person_id
+),
+therapie_stats AS (
+    SELECT
+        gefangener_id,
+        COUNT(*) AS therapien,
+        SUM(NVL(dauer_minuten, 0)) AS minuten_summe
+    FROM vw_gefangener_therapie
+    GROUP BY gefangener_id
+),
+kombiniert AS (
+    SELECT
+        g.gefangener_id,
+        p.vorname || ' ' || p.nachname AS gefangener,
+        NVL(b.bildungseintraege, 0) AS bildungsstationen,
+        NVL(t.therapien, 0) AS therapien,
+        NVL(t.minuten_summe, 0) AS therapieminuten
+    FROM gefangener g
+    JOIN person p
+      ON p.person_id = g.person_id
+    LEFT JOIN bildung b
+      ON b.person_id = p.person_id
+    LEFT JOIN therapie_stats t
+      ON t.gefangener_id = g.gefangener_id
+)
+SELECT
+    k.*,
+    DENSE_RANK() OVER (ORDER BY therapieminuten DESC) AS rang_therapie_min,
+    DENSE_RANK() OVER (ORDER BY bildungsstationen DESC) AS rang_bildung
+FROM kombiniert k
+ORDER BY therapieminuten DESC, bildungsstationen DESC;
+-- Ergebnis: Gegenueberstellung von Bildungsprofil und Therapieaufwand je Gefangener.
+
+PROMPT ==== Komplexe Abfrage 8: Therapiebedarf nach Risiko- und Deliktprofil ====
+-- Kurz erklaert:
+-- - Kombiniert Risiko (Codes), Therapiezeit und Deliktanzahl.
+-- - Bewertet, ob Therapiezeit zum Risiko passt (Heuristik).
+WITH risiko AS (
+    SELECT gefangener_id,
+           LISTAGG(code, ',') WITHIN GROUP (ORDER BY code) AS risiken
+    FROM vw_gefangener_risiko
+    GROUP BY gefangener_id
+),
+strafen AS (
+    SELECT gefangener_id,
+           COUNT(*) AS verurteilungen,
+           SUM(strafdauer_monate) AS straf_monate
+    FROM vw_gefangener_strafen
+    GROUP BY gefangener_id
+),
+therapie AS (
+    SELECT gefangener_id,
+           COUNT(*) AS therapien,
+           SUM(NVL(dauer_minuten,0)) AS therapie_min
+    FROM vw_gefangener_therapie
+    GROUP BY gefangener_id
+),
+kombiniert AS (
+    SELECT g.gefangener_id,
+           p.vorname || ' ' || p.nachname AS gefangener,
+           NVL(r.risiken, 'keine') AS risikocodes,
+           NVL(s.verurteilungen,0) AS verurteilungen,
+           NVL(s.straf_monate,0) AS straf_monate,
+           NVL(t.therapien,0) AS therapien,
+           NVL(t.therapie_min,0) AS therapie_min
+    FROM gefangener g
+    JOIN person p ON p.person_id = g.person_id
+    LEFT JOIN risiko r ON r.gefangener_id = g.gefangener_id
+    LEFT JOIN strafen s ON s.gefangener_id = g.gefangener_id
+    LEFT JOIN therapie t ON t.gefangener_id = g.gefangener_id
+)
+SELECT
+    k.*,
+    CASE
+        WHEN straf_monate >= 120 AND therapie_min < 120 THEN 'Therapiebedarf hoch'
+        WHEN straf_monate >= 60  AND therapie_min < 60  THEN 'Therapiebedarf mittel'
+        ELSE 'Therapie passend'
+    END AS therapie_status
+FROM kombiniert k
+ORDER BY therapie_status, straf_monate DESC;
+-- Ergebnis: Heuristik, ob Therapieumfang zur Schwere des Delikt- und Risikoprofils passt.
 
 PROMPT ==== Ende der komplexen Abfragen ====
 
