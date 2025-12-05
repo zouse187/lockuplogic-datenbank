@@ -1,0 +1,173 @@
++--------------------------------------------------------------------------+
+| LockUpLogic – Annahmen (fachlich und technisch)                          |
++--------------------------------------------------------------------------+
+
+==========================================
+= ÜBERSICHT =
+==========================================
+
+Ziel: 
+Kurz und sachlich erklären, wie das Datenmodell gedacht ist
+und welche Vereinfachungen für das Projekt gelten.
+
+Hinweis:
+Die folgenden Annahmen beschreiben das fachliche Modell hinter ERD, Schema,
+Views und Beispielabfragen. Sie dienen Prüferinnen und Prüfern als Grundlage,
+um das Projekt eindeutig und konsistent bewerten zu können.
+
+==========================================
+= 1. PERSONEN UND ROLLEN =
+==========================================
+
+Jede reale Person steht genau einmal in der Tabelle PERSON.
+GEFANGENER, ANGESTELLTER und BESUCHER sind Rollen (Subtypen) zu dieser Person.
+Eine Person hat im System immer nur eine dieser Rollen.
+Zweck: Eindeutige Datenbasis, einfache JOINs, keine doppelte Pflege von Stammdaten.
+
+==========================================
+= 2. ZELLBELEGUNG =
+==========================================
+
+Ein Gefangener hat zu einem Zeitpunkt höchstens eine aktive Belegung.
+Zweck: Die View „vw_gefangener_aktuell“ soll pro Gefangener genau einen
+aktuellen Standort liefern.
+
+==========================================
+= 3. SICHERHEITSSTUFEN =
+==========================================
+
+Für Zellen und Gefangene gibt es nur die Stufen: Niedrig, Mittel, Hoch.
+Zweck: Einheitliche Bewertung und einfache Filterbedingungen in Abfragen.
+
+==========================================
+= 4. ZEITINTERVALLE (BESCHÄFTIGUNG / RISIKO) =
+==========================================
+
+Beschäftigungen und Risiken werden als zusammenhängende Zeiträume geführt
+(von-Datum bis ggf. bis-Datum).
+Mehrere überlappende Einträge pro Gefangener sind fachlich nicht vorgesehen.
+Zweck: Klare und gut lesbare Historien ohne Mehrdeutigkeiten.
+
+==========================================
+= 5. STATUS DER GEFANGENEN =
+==========================================
+
+Gefangene mit Status „inhaftiert“ gelten als aktuell im Bestand.
+Status „entlassen“ und „verlegt“ gelten als nicht mehr aktiv.
+Zweck: Klare Trennung zwischen aktiven und nicht aktiven Gefangenen
+für Auswertungen und Berichte.
+
+==========================================
+= 6. „AKTUELL“ = SYSDATE =
+==========================================
+
+Alle Views, die „aktuell“ auswerten, verwenden SYSDATE als Referenzzeitpunkt.
+Zweck: Einheitliche Definition von „jetzt“ für Belegung, Risiko und Beschäftigung.
+
+==========================================
+= 7. INFRASTRUKTUR-HIERARCHIE =
+==========================================
+
+Jede Zelle gehört zu genau einem Raum, 
+jeder Raum zu genau einem Gebäude,
+jedes Gebäude zu genau einem Standort.
+
+Zweck: Vollständige und eindeutige Pfade für Standort-, Gebäude- und Zellenberichte.
+
+==========================================
+= 8. ZELLKAPAZITÄT (MAX_BELEGUNG) =
+==========================================
+
+MAX_BELEGUNG einer Zelle ist die feste Obergrenze der Plätze.
+Freie Plätze werden als MAX_BELEGUNG minus aktueller Belegung berechnet.
+Zweck: Grundlage für Auslastungsberechnungen und Kapazitätsplanung.
+
+==========================================
+= 9. TESTDATEN =
+==========================================
+
+Die Testdaten in 02_seeds_fiktive_daten.sql sind Beispiel- und Übungsdaten.
+Sie decken typische Fälle ab, aber nicht alle möglichen Spezial- und Grenzfälle.
+Zweck: Fokus auf Verständlichkeit und Übungen, nicht auf vollständige Realitätsabbildung.
+
+==========================================
+= 10. BESUCHE =
+==========================================
+
+Besuche finden nur in dafür vorgesehenen Räumen statt,
+die im Schema als passende Räume hinterlegt sind.
+Zweck: Klare und konsistente Auswertung im Besuchskalender „vw_besuche“.
+
+==========================================
+= 11. LOGISCHE KONFLIKTE =
+==========================================
+
+Das Schema verhindert nicht jeden fachlichen Fehler
+(zum Beispiel mehr Gefangene als MAX_BELEGUNG).
+Solche Konflikte werden über Auswertungen erkannt und fachlich ausgeschlossen.
+Zweck: Vereinfachung auf Erstsemester-Niveau, Fokus auf sauberer Struktur.
+
+==========================================
+= 12. STANDORT VON MITARBEITENDEN =
+==========================================
+
+Jeder ANGESTELLTE ist genau einem Standort zugeordnet.
+Zweck: Klare Zuständigkeiten und einfache Standortauswertungen.
+
+==========================================
+= 13. STRAF- UND DELIKTMODELL =
+==========================================
+
+Jede VERURTEILUNG haelt genau ein Hauptdelikt (FK DELIKT) und eine Strafdauer in Monaten.
+STRAFENDE_DATUM darf leer sein, wird sonst als Ende der Strafe gewertet (>= URTEIL_DATUM).
+BEWAEHRUNG_FLAG nutzt 'J' oder 'N' zur Kennzeichnung von Bewaehrung.
+
+==========================================
+= 14. DISZIPLIN UND MANDATE =
+==========================================
+
+Disziplinmassnahmen sind punktuelle Ereignisse mit optionaler Dauer_Tage.
+Verantwortlicher ANGESTELLTER und RAUM sind optional (Systemeintraege ohne Zuordnung erlaubt).
+Mandate: ANWALT ist Subtyp von BESUCHER (1:1); ein Gefangener kann mehrere Anwaelte parallel haben.
+
+==========================================
+= 15. BILDUNG UND AUSBILDUNG =
+==========================================
+
+Schulbildung und Ausbildungen koennen mehrere Eintraege je PERSON haben.
+Abschlussarten sind auf definierte Werte beschraenkt (Hauptschule/Realschule/Abitur/kein Abschluss/Sonstiges sowie bestanden/abgebrochen/offen).
+Zeitintervalle fuer Ausbildungen muessen konsistent sein (ende_datum >= beginn_datum oder NULL = laufend).
+
+==========================================
+= 16. THERAPIEN =
+==========================================
+
+Therapien sind Einzelsitzungen mit Referenz auf THERAPIEART.
+STATUS nutzt 'geplant', 'durchgefuehrt' oder 'abgebrochen'; dauer_min darf leer sein (faellt auf Standard der Therapieart zurueck).
+Therapeut (ANGESTELLTER) und RAUM sind optional, um externe Leistungen modellieren zu koennen.
+
+==========================================
+= 17. LIEFERKETTE =
+==========================================
+
+Jede LIEFERUNG haelt genau einen LIEFERANT und STANDORT.
+LIEFERPOSITIONEN enthalten Mengen > 0; einzelpreis kann NULL sein (Sachspenden/Preis offen).
+STATUS einer Lieferung ist 'geplant', 'geliefert' oder 'storniert'; auch stornierte Lieferungen behalten Historienpositionen im Seed.
+==========================================
+= ZUSAMMENFASSUNG ZWECK DER ANNAHMEN =
+==========================================
+
+– Machen das Datenmodell eindeutig nachvollziehbar.
+– Erklären bewusst gewählte Vereinfachungen und Grenzen des Systems.
+– Bilden die Grundlage für eine konsistente Bewertung von ERD, PDM,
+  Views und SQL-Abfragen.
+
+
+
+ByPh4ntomic/LeonardoParrino
+
+
+
+
+
+
