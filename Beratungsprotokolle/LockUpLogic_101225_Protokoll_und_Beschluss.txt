@@ -1,0 +1,17 @@
+PROTOKOLL 10.12.2025 
+
+LEONARDO: Löscht seinen Code/SQL aus Repo. Ab jetzt nur Berater (keinerlei Tätigkeit). Anwesenheitspflicht bei Endpräsi.
+
+GRUPPE: Muss gelöschte Teile eigenständig neu erstellen.
+
+TECHNIK: Dynamische Oberfläche. Use Cases müssen logisch zu SQL-Skripten passen.
+
+ORGA: Zu jedem Termin Folien-Präsi (Status/Ergebnis). Dateien vor Vortrag öffnen. Unterlagen nachreichen.
+
+ENDPRÄSI: Einzelleistung jedes Mitglieds muss klar erkennbar sein.
+
+FEEDBACK: Kritik zwingend umsetzen und dokumentieren.
+
+
+
+Mitgeschrieben von LeonardoRosarioParrino
