@@ -11,3 +11,7 @@ ORGA: Zu jedem Termin Folien-Präsi (Status/Ergebnis). Dateien vor Vortrag öffn
 ENDPRÄSI: Einzelleistung jedes Mitglieds muss klar erkennbar sein.
 
 FEEDBACK: Kritik zwingend umsetzen und dokumentieren.
+
+
+
+Mitgeschrieben von LeonardoRosarioParrino
