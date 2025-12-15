@@ -83,7 +83,7 @@ create table STANDORT (
    STANDORT_ID          NUMBER(10)            not null,
    NAME                 VARCHAR2(50)          not null,
    STRASSE              VARCHAR2(50)          not null,
-   PLZ                  NUMBER(10)            not null,
+   PLZ                  VARCHAR2(10)          not null,
    ORT                  VARCHAR2(50)          not null,
    constraint PK_STANDORT primary key (STANDORT_ID)
 );
