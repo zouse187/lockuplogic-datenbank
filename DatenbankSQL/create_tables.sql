@@ -97,8 +97,8 @@ create table THERAPIEART (
    THERAPIEART_ID       NUMBER(10)            not null,
    BEZEICHNUNG          VARCHAR2(50)          not null,
    KATEGORIE            VARCHAR2(50),
-   STANDARD_DAUER_MIN   DATE,
-   BESCHREIBUNG         VARCHAR2(50),
+   STANDARD_DAUER_MIN   NUMBER(3),
+   BESCHREIBUNG         VARCHAR2(100),
    constraint PK_THERAPIEART primary key (THERAPIEART_ID)
 );
 
@@ -125,8 +125,8 @@ drop table ANGESTELLTER cascade constraints;
 create table ANGESTELLTER (
    STANDORT_ID          NUMBER(10)            not null,
    ANGESTELLTER_ID      NUMBER(10)            not null,
-   ANGESTELLTER_STANDORT_ID NUMBER(10)            not null,
-   ANGESTELLTER_ANGESTELLTER_ID NUMBER(10)            not null,
+   ANGESTELLTER_STANDORT_ID NUMBER(10),
+   ANGESTELLTER_ANGESTELLTER_ID NUMBER(10),
    PERSON_ID            NUMBER(10)            not null,
    ROLLE                VARCHAR2(50)          not null,
    EINSTELLUNGSDATUM    DATE                  not null,
@@ -264,7 +264,7 @@ drop table AUSBILDUNG cascade constraints;
 create table AUSBILDUNG (
    AUSBILDUNG_ID        NUMBER(10)            not null,
    PERSON_ID            NUMBER(10)            not null,
-   BZEICHNUNG           VARCHAR2(50)          not null,
+   BEZEICHNUNG           VARCHAR2(100)         not null,
    BETRIEB_NAME         VARCHAR2(50),
    ORT                  VARCHAR2(50),
    BEGINN_DATUM         DATE,
@@ -300,13 +300,11 @@ create table GEFANGENER (
    GEFANGENER_ID        NUMBER(10)            not null,
    PERSON_ID            NUMBER(10)            not null,
    EINTRITTSDATUM       DATE                  not null,
-   AKT_STATUS           VARCHAR2(20)          not null,
    ENTLASSUNGSDATUM     DATE,
    SICHERHEITSSTUFE     VARCHAR2(20),
    constraint PK_GEFANGENER primary key (GEFANGENER_ID),
    constraint AK_UQ_GEFANGENER_PERS_GEFANGEN unique (PERSON_ID, EINTRITTSDATUM),
-   constraint CK_GEFANGENER_STATUS check (akt_status IN ('inhaftiert', 'entlassen', 'verlegt')),
-   constraint CK_GEFANGENER_SICHERHEITSSTUFE check (sicherheitsstufe IN ('Niedrig', 'Mittel', 'Hoch'))
+   constraint CK_GEFANGENER_SICHERHEITSSTUFE check (sicherheitsstufe IN ('niedrig', 'mittel', 'hoch'))
 );
 
 /*==============================================================*/
@@ -682,17 +680,17 @@ drop table LIEFERPOSITION cascade constraints;
 /* Table: LIEFERPOSITION                                        */
 /*==============================================================*/
 create table LIEFERPOSITION (
-   STANDORT_STANDORT_ID NUMBER(10)            not null,
-   LIEFERANT_LIEFERANT_ID NUMBER(10)            not null,
-   LIEFERUNG_LIEFERUNG_ID NUMBER(10)            not null,
-   ARTIKEL_ARTIKEL_ID   NUMBER(10)            not null,
+   STANDORT_STANDORT_ID NUMBER(10),
+   LIEFERANT_LIEFERANT_ID NUMBER(10),
+   LIEFERUNG_LIEFERUNG_ID NUMBER(10),
+   ARTIKEL_ARTIKEL_ID   NUMBER(10),
    LIEFERPOSITION_ID    NUMBER(10)            not null,
    LIEFERUNG_ID         NUMBER(10)            not null,
    ARTIKEL_ID           NUMBER(10)            not null,
    MENGE                NUMBER(10)            not null,
-   EINZELPREIS          VARCHAR2(500),
+   EINZELPREIS          NUMBER(8, 2),
    BEMERKUNG            VARCHAR2(255),
-   constraint PK_LIEFERPOSITION primary key (STANDORT_STANDORT_ID, LIEFERANT_LIEFERANT_ID, LIEFERUNG_LIEFERUNG_ID, ARTIKEL_ARTIKEL_ID, LIEFERPOSITION_ID)
+   constraint PK_LIEFERPOSITION primary key (LIEFERPOSITION_ID, LIEFERUNG_ID)
 );
 
 /*==============================================================*/
@@ -736,15 +734,15 @@ drop table LIEFERUNG cascade constraints;
 /* Table: LIEFERUNG                                             */
 /*==============================================================*/
 create table LIEFERUNG (
-   STANDORT_STANDORT_ID NUMBER(10)            not null,
-   LIEFERANT_LIEFERANT_ID NUMBER(10)            not null,
+   STANDORT_STANDORT_ID NUMBER(10),
+   LIEFERANT_LIEFERANT_ID NUMBER(10),
    LIEFERUNG_ID         NUMBER(10)            not null,
    LIEFERANT_ID         NUMBER(10)            not null,
    STANDORT_ID          NUMBER(10)            not null,
    LIEFERDATUM          DATE                  not null,
    STATUS               VARCHAR2(50),
    BEMERKUNG            VARCHAR2(255),
-   constraint PK_LIEFERUNG primary key (STANDORT_STANDORT_ID, LIEFERANT_LIEFERANT_ID, LIEFERUNG_ID)
+   constraint PK_LIEFERUNG primary key (LIEFERUNG_ID)
 );
 
 /*==============================================================*/
@@ -781,12 +779,13 @@ drop table RAUM cascade constraints;
 /* Table: RAUM                                                  */
 /*==============================================================*/
 create table RAUM (
+   RAUM_ID              NUMBER(10)            not null,
    GEBAEUDE_ID          NUMBER(10)            not null,
    STANDORT_ID          NUMBER(10)            not null,
-   GEBAEUDE_GEBAEUDE_ID NUMBER(10)            not null,
+   GEBAEUDE_GEBAEUDE_ID NUMBER(10),
    RAUMNR               VARCHAR2(20)          not null,
    TYP                  VARCHAR2(30)          not null,
-   constraint PK_RAUM primary key (GEBAEUDE_ID)
+   constraint PK_RAUM primary key (RAUM_ID)
 );
 
 /*==============================================================*/
@@ -861,7 +860,7 @@ create table THERAPIE (
    THERAPIEART_ID       NUMBER(10)            not null,
    GEFANGENER_ID        NUMBER(10)            not null,
    DATUM                DATE                  not null,
-   DAUER_MIN            DATE,
+   DAUER_MIN            NUMBER(3),
    STATUS               VARCHAR2(50),
    BEMERKUNG            VARCHAR2(50),
    constraint PK_THERAPIE primary key (THERAPIE_ID)
