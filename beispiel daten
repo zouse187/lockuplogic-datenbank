@@ -1,1 +1,59 @@
+ Kenneth(
+Artikel                            |
+ARTIKEL_ID                         |
+BEZEICHNUNG                        |
+KATEGORIE                          |
+EINHEIT                            |
+BEMERKUNG                          |
+Number (10)                        |
+Variable characters (50)           |
+Variable characters (50)           |
+Variable characters (50)           | 
+Variable characters (255)          |
+                                   |
+                                   |
+LIEFERPOSITION                     |
+LIEFERPOSITION_ID                  |
+LIEFERUNG_ID                       |
+ARTIKEL_ID                         |
+MENGE                              |
+EINZELPREIS                        |
+BEMERKUNG                          |
+Number (10)                        |
+Number (10)                        |
+Number (10)                        |
+Number (10)                        |
+Money (500)                        |
+Variable characters (255)          |
+                                   |
+                                   |
+LIEFERUNG                          |
+LIEFERUNG_ID                       |
+LIEFERANT_ID                       |
+STANDORT_ID                        |
+LIEFERDATUM                        |
+STATUS                             |
+BEMERKUNG                          |
+Number (10)                        |
+Number (10)                        |
+Number (10)                        |
+Date & Time                        |
+Variable characters (50)           |
+Variable characters (255)          |
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+)
