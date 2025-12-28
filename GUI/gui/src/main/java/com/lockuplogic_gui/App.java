@@ -1,15 +1,12 @@
 package com.lockuplogic_gui;
 
-import java.sql.Connection;
-
 import javafx.application.Application;
 import javafx.scene.Scene;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
-import javafx.scene.control.PasswordField;
-import javafx.scene.control.TextField;
-import javafx.scene.layout.VBox;
+import javafx.scene.control.*;
+import javafx.scene.layout.*;
 import javafx.stage.Stage;
+
+import java.sql.Connection;
 
 public class App extends Application {
 
@@ -23,6 +20,25 @@ public class App extends Application {
         PasswordField pfPass = new PasswordField();
         pfPass.setPromptText("Password");
 
+        // sichtbares TextField, das den gleichen Text wie das PasswordField zeigt
+        TextField tfPassVisible = new TextField();
+        tfPassVisible.setPromptText("Password");
+        tfPassVisible.setVisible(false);
+        tfPassVisible.setManaged(false);
+        tfPassVisible.textProperty().bindBidirectional(pfPass.textProperty());
+
+        // Toggle-Button zum Ein-/Ausblenden des Passworts
+        ToggleButton btnShow = new ToggleButton("👁");
+        btnShow.setFocusTraversable(false);
+        btnShow.setOnAction(e -> {
+            boolean show = btnShow.isSelected();
+            tfPassVisible.setVisible(show);
+            tfPassVisible.setManaged(show);
+            pfPass.setVisible(!show);
+            pfPass.setManaged(!show);
+            if (show) tfPassVisible.requestFocus(); else pfPass.requestFocus();
+        });
+
         Label status = new Label();
 
         Button btnLogin = new Button("Verbinden");
@@ -35,19 +51,27 @@ public class App extends Application {
                 status.setText("✅ Verbindung OK");
 
                 // nach erfolgreichem Login: Hauptfenster öffnen
-                MainWindow(stage, con, user);
+                showMainWindow(stage, con, user);
 
             } catch (Exception ex) {
                 status.setText("❌ Login/Verbindung fehlgeschlagen: " + ex.getMessage());
             }
         });
 
+        // Passwort-Eingabe + Toggle in einer Zeile
+        HBox passRow = new HBox(8);
+        HBox.setHgrow(pfPass, Priority.ALWAYS);
+        HBox.setHgrow(tfPassVisible, Priority.ALWAYS);
+        pfPass.setMaxWidth(Double.MAX_VALUE);
+        tfPassVisible.setMaxWidth(Double.MAX_VALUE);
+        passRow.getChildren().addAll(pfPass, tfPassVisible, btnShow);
+
         VBox root = new VBox(10,
-                new Label("Bitte DB-Zugang eingeben:"),
-                tfUser,
-                pfPass,
-                btnLogin,
-                status
+            new Label("Bitte DB-Zugang eingeben:"),
+            tfUser,
+            passRow,
+            btnLogin,
+            status
         );
         root.setStyle("-fx-padding: 20;");
 
@@ -55,7 +79,7 @@ public class App extends Application {
         stage.show();
     }
 
-    private void MainWindow(Stage stage, Connection con, String user) {
+    private void showMainWindow(Stage stage, Connection con, String user) {
         // Minimaler Platzhalter – hier kommt eure CRUD-GUI rein
         Label lbl = new Label("Angemeldet als: " + user);
 
