@@ -2,7 +2,6 @@
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
-
   <modelVersion>4.0.0</modelVersion>
 
   <groupId>com.lockuplogic_gui</groupId>
@@ -16,26 +15,12 @@
   </properties>
 
   <dependencies>
-
-    <!-- JavaFX: alle benötigten Module -->
-    <dependency>
-      <groupId>org.openjfx</groupId>
-      <artifactId>javafx-base</artifactId>
-      <version>${javafx.version}</version>
-    </dependency>
-
+    <!-- JavaFX -->
     <dependency>
       <groupId>org.openjfx</groupId>
       <artifactId>javafx-controls</artifactId>
       <version>${javafx.version}</version>
     </dependency>
-
-    <dependency>
-      <groupId>org.openjfx</groupId>
-      <artifactId>javafx-graphics</artifactId>
-      <version>${javafx.version}</version>
-    </dependency>
-
     <dependency>
       <groupId>org.openjfx</groupId>
       <artifactId>javafx-fxml</artifactId>
@@ -49,23 +34,17 @@
       <version>23.5.0.24.07</version>
     </dependency>
 
-<<<<<<< HEAD
-=======
-    <!-- JUnit -->
     <dependency>
       <groupId>junit</groupId>
       <artifactId>junit</artifactId>
       <version>4.13.2</version>
       <scope>test</scope>
     </dependency>
-
->>>>>>> c6d424fbe0ebb6a2135f3b067bccb7ccabe92edc
+    
   </dependencies>
 
   <build>
     <plugins>
-
-      <!-- JavaFX Maven Plugin (aktuelle Version!) -->
       <plugin>
         <groupId>org.openjfx</groupId>
         <artifactId>javafx-maven-plugin</artifactId>
@@ -74,7 +53,6 @@
           <mainClass>com.lockuplogic_gui.App</mainClass>
         </configuration>
       </plugin>
-
     </plugins>
   </build>
 
