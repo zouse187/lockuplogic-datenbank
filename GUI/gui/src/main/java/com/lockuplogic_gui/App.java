@@ -1,12 +1,15 @@
 package com.lockuplogic_gui;
 
+import java.sql.Connection;
+
 import javafx.application.Application;
 import javafx.scene.Scene;
-import javafx.scene.control.*;
-import javafx.scene.layout.*;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.control.PasswordField;
+import javafx.scene.control.TextField;
+import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
-
-import java.sql.Connection;
 
 public class App extends Application {
 
@@ -32,7 +35,7 @@ public class App extends Application {
                 status.setText("✅ Verbindung OK");
 
                 // nach erfolgreichem Login: Hauptfenster öffnen
-                showMainWindow(stage, con, user);
+                MainWindow(stage, con, user);
 
             } catch (Exception ex) {
                 status.setText("❌ Login/Verbindung fehlgeschlagen: " + ex.getMessage());
@@ -52,7 +55,7 @@ public class App extends Application {
         stage.show();
     }
 
-    private void showMainWindow(Stage stage, Connection con, String user) {
+    private void MainWindow(Stage stage, Connection con, String user) {
         // Minimaler Platzhalter – hier kommt eure CRUD-GUI rein
         Label lbl = new Label("Angemeldet als: " + user);
 
