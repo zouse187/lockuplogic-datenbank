@@ -1,12 +1,18 @@
 package com.lockuplogic_gui;
 
+import java.sql.Connection;
+
 import javafx.application.Application;
 import javafx.scene.Scene;
-import javafx.scene.control.*;
-import javafx.scene.layout.*;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.control.PasswordField;
+import javafx.scene.control.TextField;
+import javafx.scene.control.ToggleButton;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
-
-import java.sql.Connection;
 
 public class App extends Application {
 
@@ -14,11 +20,13 @@ public class App extends Application {
     public void start(Stage stage) {
         stage.setTitle("Oracle Login");
 
-        TextField tfUser = new TextField();
+        TextField tfUser = new TextField("mborghardt");
         tfUser.setPromptText("Username");
+        //tfUser.seti
 
         PasswordField pfPass = new PasswordField();
         pfPass.setPromptText("Password");
+        pfPass.setText("M15d26m26!");
 
         // sichtbares TextField, das den gleichen Text wie das PasswordField zeigt
         TextField tfPassVisible = new TextField();
@@ -80,21 +88,122 @@ public class App extends Application {
     }
 
     private void showMainWindow(Stage stage, Connection con, String user) {
-        // Minimaler Platzhalter – hier kommt eure CRUD-GUI rein
         Label lbl = new Label("Angemeldet als: " + user);
 
+        Button btnAbfragen = new Button("Abfragen");
+        btnAbfragen.setPrefWidth(85);
+        btnAbfragen.setPrefHeight(15);
+        btnAbfragen.setOnAction(e -> {
+            abfragenWindow(stage, con, user);
+        });
+
+        Button btnUpdate = new Button("Update");
+        btnUpdate.setPrefWidth(85);
+        btnUpdate.setPrefHeight(15);
+        btnUpdate.setTranslateX(100);
+        btnUpdate.setTranslateY(-36);
+        btnUpdate.setOnAction(e -> {
+            updateWindow(stage, con, user);
+        });
+
+        Button btnDelete = new Button("Delete");
+        btnDelete.setPrefWidth(85);
+        btnDelete.setPrefHeight(15);
+        btnDelete.setTranslateY(-31);
+        btnDelete.setOnAction(e -> {
+            deleteWindow(stage, con, user);
+        });
+
+        Button btnInsert = new Button("Insert");
+        btnInsert.setPrefWidth(85);
+        btnInsert.setPrefHeight(15);
+        btnInsert.setTranslateX(100);
+        btnInsert.setTranslateY(-67);
+        btnInsert.setOnAction(e -> {
+            insertWindow(stage, con, user);
+        });
+
         Button btnClose = new Button("Abmelden");
+        btnClose.setStyle("-fx-background-color: #ff0000ff");
+        btnClose.setTranslateY(-62);
         btnClose.setOnAction(e -> {
             try { con.close(); } catch (Exception ignored) {}
             // Zurück zum Login: App neu starten ist unschön, besser: Login-Szene wieder setzen.
             start(stage);
         });
 
-        VBox root = new VBox(10, lbl, new Label("Hier kommt eure TableView/CRUD hin."), btnClose);
+        VBox root = new VBox(10, 
+            lbl, 
+            btnAbfragen,
+            btnUpdate,
+            btnDelete,
+            btnInsert,
+            btnClose
+        );
         root.setStyle("-fx-padding: 20;");
 
         stage.setTitle("Oracle GUI – Hauptfenster");
-        stage.setScene(new Scene(root, 600, 400));
+        stage.setScene(new Scene(root, 225, 180));
+    }
+
+    public void abfragenWindow(Stage stage, Connection con, String user) {
+        Label l = new Label("Abfragen Fenster");
+
+        Button btnBack = new Button("Zurück");
+        btnBack.setOnAction(e -> {
+            showMainWindow(stage, con, user);
+        });
+
+        VBox root = new VBox(10, l, btnBack);
+        root.setStyle("-fx-padding: 20;");
+
+        stage.setTitle("Oracle GUI – Abfragen");
+        stage.setScene(new Scene(root, 200, 100));
+    }
+    
+    public void updateWindow(Stage stage, Connection con, String user) {
+        Label l = new Label("Update Fenster");
+
+        Button btnBack = new Button("Zurück");
+        btnBack.setOnAction(e -> {
+            showMainWindow(stage, con, user);
+        });
+
+        VBox root = new VBox(10, l, btnBack);
+        root.setStyle("-fx-padding: 20;");
+
+        stage.setTitle("Oracle GUI – Update");
+        stage.setScene(new Scene(root, 200, 100));
+    }
+
+    public void deleteWindow(Stage stage, Connection con, String user) {
+        Label l = new Label("Delete Fenster");
+
+        Button btnBack = new Button("Zurück");
+        btnBack.setOnAction(e -> {
+            showMainWindow(stage, con, user);
+        });
+
+        VBox root = new VBox(10, l, btnBack);
+        root.setStyle("-fx-padding: 20;");
+
+        stage.setTitle("Oracle GUI – Delete");
+        stage.setScene(new Scene(root, 200, 100));
+    }
+
+    public void insertWindow(Stage stage, Connection con, String user) {
+        Label l = new Label("Insert Fenster");
+
+        Button btnBack = new Button("Zurück");
+        btnBack.setOnAction(e -> {
+            showMainWindow(stage, con, user);
+        });
+
+        VBox root = new VBox(10, l, btnBack);
+        root.setStyle("-fx-padding: 20;");
+
+        stage.setTitle("Oracle GUI – Insert");
+        stage.setScene(new Scene(root, 200, 100));
     }
 
     public static void main(String[] args) {
