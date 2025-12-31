@@ -20,13 +20,12 @@ public class App extends Application {
     public void start(Stage stage) {
         stage.setTitle("Oracle Login");
 
-        TextField tfUser = new TextField("mborghardt");
+        TextField tfUser = new TextField();
         tfUser.setPromptText("Username");
         //tfUser.seti
 
         PasswordField pfPass = new PasswordField();
         pfPass.setPromptText("Password");
-        pfPass.setText("M15d26m26!");
 
         // sichtbares TextField, das den gleichen Text wie das PasswordField zeigt
         TextField tfPassVisible = new TextField();
