@@ -1,9 +1,11 @@
 package com.lockuplogic_gui;
 
 import java.sql.Connection;
+import java.sql.ResultSet;
 
 import javafx.application.Application;
 import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
@@ -11,6 +13,7 @@ import javafx.scene.control.ChoiceBox;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
+import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.layout.HBox;
@@ -150,18 +153,154 @@ public class App extends Application {
     }
 
     public void abfragenWindow(Stage stage, Connection con, String user) {
-        Label l = new Label("Abfragen Fenster");
+        TableView<ObservableList<String>> queryTable = new TableView<>();
+        Label status = new Label();
+
+        ComboBox<String> usecaseDropdown = new ComboBox<>();
+        usecaseDropdown.getItems().addAll(
+            "Durchschnittliche Haftstrafe pro Delikt",
+            "In welcher Zelle liegt welcher Gefangene",
+            "Kapazitätsplanung",
+            "Personal und Organisation",
+            "Therapie-Monitoring",
+            "Wer sitzt aktuell im Gefängnis",
+            "Wie hoch sind die Ausgaben pro Lieferant"
+        );
+        usecaseDropdown.setPromptText("Usecase auswählen");
+
+        usecaseDropdown.setOnAction(e -> {
+            String selected = usecaseDropdown.getValue();
+            switch (selected) {
+                case "Durchschnittliche Haftstrafe pro Delikt" -> {
+                    try {
+                        ResultSet rs = Db.executeQuery(con, """
+                                                            SELECT d.Bezeichnung, AVG(v.Strafdauer_Monate) as Durchschnitt_Monate
+                                                            FROM Verurteilung v
+                                                            JOIN Delikt d ON v.Delikt_ID = d.Delikt_ID
+                                                            GROUP BY d.Bezeichnung"""
+                        );
+                        Db.loadResultSetIntoTable(rs, queryTable);
+                        status.setText("✅ Abfrage erfolgreich ausgeführt");
+                    } catch (Exception ex) {
+                        status.setText("❌ Fehler: " + ex.getMessage());
+                    }
+                }
+                case "In welcher Zelle liegt welcher Gefangene" -> {
+                    try {
+                        ResultSet rs = Db.executeQuery(con, """
+                                                            SELECT p.Nachname, b.Zelle_ID, z.Max_Belegung
+                                                            FROM Belegung b
+                                                            JOIN Gefangener g ON b.Gefangener_ID = g.Gefangener_ID
+                                                            JOIN Person p ON g.Person_ID = p.Person_ID
+                                                            JOIN Zelle z ON b.Zelle_ID = z.Zelle_ID
+                                                            WHERE b.Bis_Datum IS NULL"""
+                        );
+                        Db.loadResultSetIntoTable(rs, queryTable);
+                        status.setText("✅ Abfrage erfolgreich ausgeführt");
+                    } catch (Exception ex) {
+                        status.setText("❌ Fehler: " + ex.getMessage());
+                    }
+                }
+                case "Kapazitätsplanung" -> {
+                    try {
+                        ResultSet rs = Db.executeQuery(con, """
+                                                            SELECT 
+                                                                z.Zelle_ID, 
+                                                                z.Max_Belegung, 
+                                                                COUNT(b.Gefangener_ID) AS Aktuelle_Belegung,
+                                                                (z.Max_Belegung - COUNT(b.Gefangener_ID)) AS Freie_Plaetze
+                                                            FROM Zelle z
+                                                            LEFT JOIN Belegung b ON z.Zelle_ID = b.Zelle_ID 
+                                                                AND (b.Bis_Datum IS NULL OR b.Bis_Datum > SYSDATE)
+                                                            GROUP BY z.Zelle_ID, z.Max_Belegung
+                                                            HAVING COUNT(b.Gefangener_ID) < z.Max_Belegung
+                                                            ORDER BY Freie_Plaetze DESC"""
+                        );
+                        Db.loadResultSetIntoTable(rs, queryTable);
+                        status.setText("✅ Abfrage erfolgreich ausgeführt");
+                    } catch (Exception ex) {
+                        status.setText("❌ Fehler: " + ex.getMessage());
+                    }
+                }
+                case "Personal und Organisation" -> {
+                    try {
+                        ResultSet rs = Db.executeQuery(con, """
+                                                            SELECT m.Nachname AS Mitarbeiter, v.Nachname AS Vorgesetzter
+                                                            FROM Angestellter a1
+                                                            JOIN Person m ON a1.Person_ID = m.Person_ID
+                                                            LEFT JOIN Angestellter a2 ON a1.Vorgesetzten_ID = a2.Angestellter_ID
+                                                            LEFT JOIN Person v ON a2.Person_ID = v.Person_ID"""
+                        );
+                        Db.loadResultSetIntoTable(rs, queryTable);
+                        status.setText("✅ Abfrage erfolgreich ausgeführt");
+                    } catch (Exception ex) {
+                        status.setText("❌ Fehler: " + ex.getMessage());
+                    }
+                }
+                case "Therapie-Monitoring" -> {
+                    try {
+                        ResultSet rs = Db.executeQuery(con, """
+                                                            SELECT 
+                                                                p.Nachname, 
+                                                                ta.Bezeichnung AS Therapieform, 
+                                                                t.Datum, 
+                                                                t.Status, 
+                                                                t.Dauer_Min
+                                                            FROM Therapie t
+                                                            JOIN Therapieart ta ON t.Therapieart_ID = ta.Therapieart_ID
+                                                            JOIN Gefangener g ON t.Gefangener_ID = g.Gefangener_ID
+                                                            JOIN Person p ON g.Person_ID = p.Person_ID
+                                                            WHERE ta.Bezeichnung = 'Aggressionsbewältigung'
+                                                            ORDER BY t.Datum DESC"""
+                        );
+                        Db.loadResultSetIntoTable(rs, queryTable);
+                        status.setText("✅ Abfrage erfolgreich ausgeführt");
+                    } catch (Exception ex) {
+                        status.setText("❌ Fehler: " + ex.getMessage());
+                    }
+                }
+                case "Wer sitzt aktuell im Gefängnis" -> {
+                    try {
+                        ResultSet rs = Db.executeQuery(con, """
+                                                            SELECT p.Vorname, p.Nachname, g.Eintrittsdatum, g.Sicherheitsstufe
+                                                            FROM Person p
+                                                            JOIN Gefangener g ON p.Person_ID = g.Person_ID
+                                                            WHERE g.Entlassungsdatum IS NULL OR g.Entlassungsdatum > SYSDATE"""
+                        );
+                        Db.loadResultSetIntoTable(rs, queryTable);
+                        status.setText("✅ Abfrage erfolgreich ausgeführt");
+                    } catch (Exception ex) {
+                        status.setText("❌ Fehler: " + ex.getMessage());
+                    }
+                }
+                case "Wie hoch sind die Ausgaben pro Lieferant" -> {
+                    try {
+                        ResultSet rs = Db.executeQuery(con, """
+                                                            SELECT l.Name, SUM(lp.Menge * lp.Einzelpreis) as Gesamtumsatz
+                                                            FROM Lieferant l
+                                                            JOIN Lieferung lie ON l.Lieferant_ID = lie.Lieferant_ID
+                                                            JOIN Lieferposition lp ON lie.Lieferung_ID = lp.Lieferung_ID
+                                                            GROUP BY l.Name"""
+                        );
+                        Db.loadResultSetIntoTable(rs, queryTable);
+                        status.setText("✅ Abfrage erfolgreich ausgeführt");
+                    } catch (Exception ex) {
+                        status.setText("❌ Fehler: " + ex.getMessage());
+                    }
+                }
+            }
+        });
 
         Button btnBack = new Button("Zurück");
         btnBack.setOnAction(e -> {
             showMainWindow(stage, con, user);
         });
 
-        VBox root = new VBox(10, l, btnBack);
+        VBox root = new VBox(10, usecaseDropdown, queryTable, status, btnBack);
         root.setStyle("-fx-padding: 20;");
 
         stage.setTitle("Oracle GUI – Abfragen");
-        stage.setScene(new Scene(root, 200, 100));
+        stage.setScene(new Scene(root, 500, 500));
     }
     
     public void updateWindow(Stage stage, Connection con, String user) {

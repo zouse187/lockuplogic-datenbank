@@ -4,10 +4,16 @@ import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
+
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
+import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableView;
 
 public class Db {
 
@@ -21,6 +27,38 @@ public class Db {
         return DriverManager.getConnection(url, user, pass);
     }
 
+    //Methoden für Abfragen-Bereich
+    public static ResultSet executeQuery(Connection conn, String sql) throws SQLException {
+        Statement stmt = conn.createStatement();
+        return stmt.executeQuery(sql);
+    }
+
+    public static void loadResultSetIntoTable(ResultSet rs, TableView<ObservableList<String>> tableView) throws SQLException {
+        tableView.getItems().clear();
+        tableView.getColumns().clear();
+
+        ResultSetMetaData meta = rs.getMetaData();
+        int columnCount = meta.getColumnCount();
+
+        // Spalten dynamisch erzeugen
+        for (int i = 1; i <= columnCount; i++) {
+            final int colIndex = i - 1;
+            TableColumn<ObservableList<String>, String> column = new TableColumn<>(meta.getColumnName(i));
+            column.setCellValueFactory(data -> new javafx.beans.property.SimpleStringProperty(data.getValue().get(colIndex)));
+            tableView.getColumns().add(column);
+        }
+
+        // Zeilen füllen
+        while (rs.next()) {
+            ObservableList<String> row = FXCollections.observableArrayList();
+            for (int i = 1; i <= columnCount; i++) {
+                row.add(rs.getString(i));
+            }
+            tableView.getItems().add(row);
+        }
+    }
+
+    //Methoden für Delete-Bereich
     public static List<String> getUserTables(Connection con) throws SQLException {
         List<String> tables = new ArrayList<>();
         String sql = "SELECT table_name FROM user_tables ORDER BY table_name";
