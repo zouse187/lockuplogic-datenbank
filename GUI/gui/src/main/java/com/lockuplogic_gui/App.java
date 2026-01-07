@@ -3,8 +3,12 @@ package com.lockuplogic_gui;
 import java.sql.Connection;
 
 import javafx.application.Application;
+import javafx.collections.FXCollections;
 import javafx.scene.Scene;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
+import javafx.scene.control.ChoiceBox;
+import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
@@ -178,16 +182,117 @@ public class App extends Application {
     public void deleteWindow(Stage stage, Connection con, String user) {
         Label l = new Label("Delete Fenster");
 
+        Label status = new Label();
+
+        ComboBox<String> cbTables = new ComboBox<>();
+        ComboBox<String> cbColumns = new ComboBox<>();
+
+        ChoiceBox<String> actionChoice = new ChoiceBox<>(FXCollections.observableArrayList("Delete Row", "Delete Column", "Drop Table"));
+        actionChoice.setValue("Delete Row");
+
+        TextField tfIdValue = new TextField();
+        tfIdValue.setPromptText("ID/Wert zum Löschen");
+
+        // load tables
+        try {
+            cbTables.getItems().addAll(Db.getUserTables(con));
+            if (!cbTables.getItems().isEmpty()) cbTables.setValue(cbTables.getItems().get(0));
+        } catch (Exception ex) {
+            status.setText("Fehler beim Laden der Tabellen: " + ex.getMessage());
+        }
+
+        cbTables.setOnAction(e -> {
+            String t = cbTables.getValue();
+            cbColumns.getItems().clear();
+            if (t != null) {
+                try {
+                    cbColumns.getItems().addAll(Db.getColumns(con, t));
+                    if (!cbColumns.getItems().isEmpty()) cbColumns.setValue(cbColumns.getItems().get(0));
+                } catch (Exception ex) {
+                    status.setText("Fehler beim Laden der Spalten: " + ex.getMessage());
+                }
+            }
+        });
+
+        actionChoice.setOnAction(e -> {
+            String a = actionChoice.getValue();
+            boolean row = "Delete Row".equals(a);
+            boolean col = "Delete Column".equals(a);
+            cbColumns.setDisable(!row && !col);
+            tfIdValue.setVisible(row);
+            tfIdValue.setManaged(row);
+        });
+
+        // trigger initial load of columns for default table
+        if (cbTables.getValue() != null) cbTables.getOnAction().handle(null);
+
+        Button btnExecute = new Button("Ausführen");
+        btnExecute.setOnAction(e -> {
+            String table = cbTables.getValue();
+            String action = actionChoice.getValue();
+            if (table == null || table.isEmpty()) { status.setText("Keine Tabelle ausgewählt"); return; }
+
+            try {
+                if ("Delete Row".equals(action)) {
+                    String col = cbColumns.getValue();
+                    String val = tfIdValue.getText();
+                    if (col == null || col.isEmpty() || val == null || val.isEmpty()) {
+                        status.setText("Spalte und Wert sind erforderlich für Zeilenlöschung");
+                        return;
+                    }
+                    int changed = Db.deleteRow(con, table, col, val);
+                    status.setText("Gelöschte Zeilen: " + changed);
+                    // refresh columns
+                    cbTables.getOnAction().handle(null);
+
+                } else if ("Delete Column".equals(action)) {
+                    String col = cbColumns.getValue();
+                    if (col == null || col.isEmpty()) { status.setText("Keine Spalte ausgewählt"); return; }
+                    Alert aConfirm = new Alert(Alert.AlertType.CONFIRMATION, "Spalte '" + col + "' aus Tabelle '" + table + "' wirklich löschen?");
+                    aConfirm.showAndWait().filter(r -> r.getText().equals("OK") || r.getText().equals("Allow") || r.getText().equals("Yes"));
+                    Db.dropColumn(con, table, col);
+                    status.setText("Spalte gelöscht: " + col);
+                    cbTables.getOnAction().handle(null);
+
+                } else if ("Drop Table".equals(action)) {
+                    Alert aConfirm = new Alert(Alert.AlertType.CONFIRMATION, "Tabelle '" + table + "' wirklich löschen? Alle Daten gehen verloren.");
+                    aConfirm.showAndWait().filter(r -> r.getText().equals("OK") || r.getText().equals("Allow") || r.getText().equals("Yes"));
+                    Db.dropTable(con, table);
+                    status.setText("Tabelle gelöscht: " + table);
+                    // refresh table list
+                    cbTables.getItems().clear();
+                    cbColumns.getItems().clear();
+                    cbTables.getItems().addAll(Db.getUserTables(con));
+                    if (!cbTables.getItems().isEmpty()) cbTables.setValue(cbTables.getItems().get(0));
+                    if (cbTables.getValue() != null) cbTables.getOnAction().handle(null);
+                }
+            } catch (Exception ex) {
+                status.setText("Fehler: " + ex.getMessage());
+            }
+        });
+
         Button btnBack = new Button("Zurück");
         btnBack.setOnAction(e -> {
             showMainWindow(stage, con, user);
         });
 
-        VBox root = new VBox(10, l, btnBack);
+        HBox tableRow = new HBox(8, new Label("Tabelle:"), cbTables);
+        HBox colRow = new HBox(8, new Label("Spalte:"), cbColumns);
+        HBox rowDelete = new HBox(8, new Label("Wert:"), tfIdValue);
+
+        VBox root = new VBox(10,
+            l,
+            tableRow,
+            colRow,
+            new HBox(8, new Label("Aktion:"), actionChoice),
+            rowDelete,
+            new HBox(8, btnExecute, btnBack),
+            status
+        );
         root.setStyle("-fx-padding: 20;");
 
         stage.setTitle("Oracle GUI – Delete");
-        stage.setScene(new Scene(root, 200, 100));
+        stage.setScene(new Scene(root, 480, 260));
     }
 
     public void insertWindow(Stage stage, Connection con, String user) {
