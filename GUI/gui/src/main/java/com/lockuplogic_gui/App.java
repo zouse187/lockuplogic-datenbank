@@ -358,6 +358,9 @@ public class App extends Application {
         // Status-Label für Lösch-Ergebnisse
         Label status = new Label();
 
+        // Query-Tabelle, die die Tabell anzeigt, in der was gelöscht werden soll, um zu sehen wie die Tabelle aussieht
+        TableView<ObservableList<String>> queryTable = new TableView<>();
+
         // Dropdowns und Eingabefelder
         ComboBox<String> cbTables = new ComboBox<>();
         ComboBox<String> cbColumns = new ComboBox<>();
@@ -381,7 +384,9 @@ public class App extends Application {
         cbTables.setOnAction(e -> {
             String t = cbTables.getValue();
             cbColumns.getItems().clear();
+            // prüft, ob eine Tabelle ausgewählt ist
             if (t != null) {
+                // Spalten der Tabelle abrufen und in das Spalten-Dropdown laden
                 try {
                     cbColumns.getItems().addAll(Db.getColumns(con, t));
                     if (!cbColumns.getItems().isEmpty()) cbColumns.setValue(cbColumns.getItems().get(0));
@@ -389,6 +394,14 @@ public class App extends Application {
                     status.setText("Fehler beim Laden der Spalten: " + ex.getMessage());
                 }
             }
+
+            try {
+                Db.loadResultSetIntoTable(Db.executeQuery(con, "SELECT * FROM " + t), queryTable);
+            } catch (Exception ex) {
+                status.setText("Tabelle gibt es nicht: " + ex.getMessage());
+            }
+
+            stage.sizeToScene();
         });
 
         // passt die Eingabefelder basierend auf der ausgewählten Aktion an
@@ -422,6 +435,9 @@ public class App extends Application {
                         status.setText("Spalte und Wert sind erforderlich für Zeilenlöschung");
                         return;
                     }
+                    // Alert zur Bestätigung
+                    Alert aConfirm = new Alert(Alert.AlertType.CONFIRMATION, "Zeile '" + val + "' aus Tabelle '" + table + "' wirklich löschen?");
+                    aConfirm.showAndWait().filter(r -> r.getText().equals("OK") || r.getText().equals("Allow") || r.getText().equals("Yes"));
                     // Zeile löschen
                     int changed = Db.deleteRow(con, table, col, val);
                     status.setText("Gelöschte Zeilen: " + changed);
@@ -471,7 +487,7 @@ public class App extends Application {
         HBox colRow = new HBox(8, new Label("Spalte:"), cbColumns);
         HBox rowDelete = new HBox(8, new Label("Wert:"), tfIdValue);
 
-        VBox root = new VBox(10,
+        VBox main = new VBox(10,
             tableRow,
             colRow,
             new HBox(8, new Label("Aktion:"), actionChoice),
@@ -479,10 +495,14 @@ public class App extends Application {
             new HBox(8, btnExecute, btnBack),
             status
         );
+
+        VBox root = new VBox(10, new HBox(8, main, queryTable));
+
         root.setStyle("-fx-padding: 20;");
 
         stage.setTitle("Oracle GUI – Delete");
-        stage.setScene(new Scene(root, 480, 260));
+        stage.setScene(new Scene(root));
+        stage.sizeToScene();
     }
 
     // Insert Fenster
