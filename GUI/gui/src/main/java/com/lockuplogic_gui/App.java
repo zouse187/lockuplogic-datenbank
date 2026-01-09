@@ -242,15 +242,14 @@ public class App extends Application {
                         ResultSet rs = Db.executeQuery(con, """
                                                             SELECT 
                                                                 p.Nachname, 
-                                                                ta.Bezeichnung AS Therapieform, 
+                                                                ta.Bezeichnung AS Therapieart, 
                                                                 t.Datum, 
-                                                                t.Status, 
-                                                                t.Dauer_Min
-                                                            FROM Therapie t
-                                                            JOIN Therapieart ta ON t.Therapieart_ID = ta.Therapieart_ID
-                                                            JOIN Gefangener g ON t.Gefangener_ID = g.Gefangener_ID
-                                                            JOIN Person p ON g.Person_ID = p.Person_ID
-                                                            WHERE ta.Bezeichnung = 'Aggressionsbewältigung'
+                                                                t.Dauer_Min, 
+                                                                t.Bemerkung
+                                                            FROM THERAPIE t
+                                                            JOIN THERAPIEART ta ON t.THERAPIEART_ID = ta.THERAPIEART_ID
+                                                            JOIN GEFANGENER g ON t.GEFANGENER_ID = g.GEFANGENER_ID
+                                                            JOIN PERSON p ON g.PERSON_ID = p.PERSON_ID
                                                             ORDER BY t.Datum DESC"""
                         );
                         Db.loadResultSetIntoTable(rs, queryTable);
@@ -300,7 +299,7 @@ public class App extends Application {
         root.setStyle("-fx-padding: 20;");
 
         stage.setTitle("Oracle GUI – Abfragen");
-        stage.setScene(new Scene(root, 500, 500));
+        stage.setScene(new Scene(root, 600, 400));
     }
     
     public void updateWindow(Stage stage, Connection con, String user) {
@@ -319,8 +318,6 @@ public class App extends Application {
     }
 
     public void deleteWindow(Stage stage, Connection con, String user) {
-        Label l = new Label("Delete Fenster");
-
         Label status = new Label();
 
         ComboBox<String> cbTables = new ComboBox<>();
@@ -420,7 +417,6 @@ public class App extends Application {
         HBox rowDelete = new HBox(8, new Label("Wert:"), tfIdValue);
 
         VBox root = new VBox(10,
-            l,
             tableRow,
             colRow,
             new HBox(8, new Label("Aktion:"), actionChoice),
