@@ -108,14 +108,14 @@ public class App extends Application {
         Label lbl = new Label("Angemeldet als: " + user);
 
         // Buttons für die verschiedenen Aktionen
-        Button btnAbfragen = new Button("Abfragen");
+        Button btnAbfragen = new Button("Usecases");
         btnAbfragen.setPrefWidth(85);
         btnAbfragen.setPrefHeight(15);
         btnAbfragen.setOnAction(e -> {
             abfragenWindow(stage, con, user);
         });
 
-        Button btnUpdate = new Button("Update");
+        Button btnUpdate = new Button("Ändern");
         btnUpdate.setPrefWidth(85);
         btnUpdate.setPrefHeight(15);
         btnUpdate.setTranslateX(100);
@@ -124,7 +124,7 @@ public class App extends Application {
             updateWindow(stage, con, user);
         });
 
-        Button btnDelete = new Button("Delete");
+        Button btnDelete = new Button("Löschen");
         btnDelete.setPrefWidth(85);
         btnDelete.setPrefHeight(15);
         btnDelete.setTranslateY(-31);
@@ -132,7 +132,7 @@ public class App extends Application {
             deleteWindow(stage, con, user);
         });
 
-        Button btnInsert = new Button("Insert");
+        Button btnInsert = new Button("Einfügen");
         btnInsert.setPrefWidth(85);
         btnInsert.setPrefHeight(15);
         btnInsert.setTranslateX(100);
@@ -365,7 +365,7 @@ public class App extends Application {
         ComboBox<String> cbTables = new ComboBox<>();
         ComboBox<String> cbColumns = new ComboBox<>();
 
-        ChoiceBox<String> actionChoice = new ChoiceBox<>(FXCollections.observableArrayList("Delete Row", "Delete Column", "Drop Table"));
+        ChoiceBox<String> actionChoice = new ChoiceBox<>(FXCollections.observableArrayList("Delete Row", "Delete Column", "Delete Table"));
         actionChoice.setValue("Delete Row");
 
         TextField tfIdValue = new TextField();
