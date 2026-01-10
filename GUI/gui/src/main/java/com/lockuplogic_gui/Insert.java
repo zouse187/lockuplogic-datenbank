@@ -1,0 +1,186 @@
+package com.lockuplogic_gui;
+
+import java.sql.Connection;
+import java.sql.DatabaseMetaData;
+import java.sql.ResultSet;
+import java.util.ArrayList;
+import java.util.List;
+
+import javafx.collections.ObservableList;
+import javafx.scene.Node;
+import javafx.scene.Scene;
+import javafx.scene.control.Button;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.DatePicker;
+import javafx.scene.control.Label;
+import javafx.scene.control.TableView;
+import javafx.scene.control.TextField;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.VBox;
+import javafx.stage.Stage;
+
+public class Insert {
+
+    public static void insert(Stage stage, Connection con, String user) {
+        // Status-Label für Insert-Ergebnisse
+        Label status = new Label();
+
+        // Query-Tabelle, die die Tabell anzeigt, in der eingefügt wird, um zu sehen wie die Daten aussehen
+        TableView<ObservableList<String>> queryTable = new TableView<>();
+
+        // Tabellen-Dropdown
+        ComboBox<String> cbTables = new ComboBox<>();
+        cbTables.setPromptText("Tabelle auswählen");
+
+        // lädt Tabellen in das Tabellen-Dropdown
+        try {
+            cbTables.getItems().addAll(Db.getUserTables(con));
+        } catch (Exception ex) {
+            status.setText("Fehler beim Laden der Tabellen: " + ex.getMessage());
+        }
+
+        // Dynamisches Formular für die Spalten der ausgewählten Tabelle
+        VBox dynamicFomular = new VBox(10);
+
+        HBox tableRow = new HBox(8, new Label("Tabelle:"), cbTables);
+
+        // Insert-Button hinzufügen
+        Button btnInsert = new Button("Einfügen");
+
+        // Zurück-Button zum Hauptfenster
+        Button btnBack = new Button("Zurück");
+        btnBack.setOnAction(e -> {
+            App.showMainWindow(stage, con, user);
+        });
+
+        // Hauptlayout
+        VBox main = new VBox(10, 
+            new HBox(8, tableRow, queryTable),
+            dynamicFomular,
+            btnBack,
+            status
+        );
+
+        // lädt Spalten basierend auf der ausgewählten Tabelle und erstellt Eingabefelder
+        cbTables.setOnAction(e -> {
+            // Formular zurücksetzen
+            dynamicFomular.getChildren().clear();
+            String table = cbTables.getValue();
+
+            // Spalten der Tabelle abrufen und Eingabefelder erstellen
+            try {
+                DatabaseMetaData meta = con.getMetaData();
+                ResultSet columns = meta.getColumns(null, null, table, null);
+
+                while (columns.next()) {
+                    String colName = columns.getString("COLUMN_NAME");
+                    int type = columns.getInt("DATA_TYPE");
+
+                    Label label = new Label(colName);
+                    Node inputField;
+
+                    // Eingabefeld basierend auf dem Datentyp erstellen
+                    switch (type) {
+                        case java.sql.Types.VARCHAR, java.sql.Types.CHAR -> inputField = new TextField();
+                        case java.sql.Types.INTEGER, java.sql.Types.NUMERIC -> {
+                            TextField numberField = new TextField();
+                            numberField.setPromptText("Nur Zahlen");
+                            inputField = numberField;
+                        }
+
+                            case java.sql.Types.DATE -> inputField = new DatePicker();
+                            default -> inputField = new TextField(); // fallback
+                    }
+
+                    // Zeile zum Formular hinzufügen
+                    HBox row = new HBox(10, label, inputField);
+                    dynamicFomular.getChildren().add(row);
+                }
+
+                // Zeige aktuelle Daten der Tabelle in der Query-Tabelle an
+                Db.loadResultSetIntoTable(Db.executeQuery(con, "SELECT * FROM " + table), queryTable);
+
+            } catch (Exception ex) {
+                status.setText("Fehler beim Laden Der Spalten: " + ex.getMessage());
+            }
+
+            /* Wir wollte, dass der "Zurück" Button auch angezeigt wird, wenn keine Tabelle 
+            im Dropdown ausgewählt ist, deshalb wird der Button hier vom main-Layout 
+            entfernt und zum Fomular-Layout hinzugefügt, sobald 
+            eine Tabelle ausgewählt ist. So siaht das Layout besser aus. */
+            main.getChildren().remove(btnBack);
+            dynamicFomular.getChildren().add(new HBox(8, btnInsert, btnBack));
+
+            // Fenstergröße anpassen, es sind ja je nach Tabelle unterschiedlich viele Eingabefelder da
+            stage.sizeToScene();
+
+        });
+
+        // Wenn Insert-Button geklickt wird, werden die Daten aus dem Formular gelesen und in die Datenbank eingefügt
+        btnInsert.setOnAction(ev -> {
+            try {
+                // Spalten und Werte aus dem dynamischen Formular sammeln
+                ObservableList<Node> rows = dynamicFomular.getChildren();
+
+                // Listen für Spaltennamen und Werte
+                List<String> columnsList = new ArrayList<>();
+                List<String> valuesList = new ArrayList<>();
+
+                // durch alle Zeilen des Formulars iterieren
+                for (Node node : rows) {
+                    // nur HBoxen verarbeiten (jede Zeile ist eine HBox)
+                    if (node instanceof HBox row) {
+                        Node labelNode = row.getChildren().get(0);
+                        Node input = row.getChildren().get(1);
+
+                        // In der HBox dürfen nur Label und Eingabefeld sein. Es gibt aber eine HBox mit Buttons,
+                        // die überspringen wir.
+                        if(!(labelNode instanceof Label)) continue;
+
+                        // Spaltenname und Wert extrahieren
+                        Label label = (Label) labelNode;
+                        String colName = label.getText();
+                        String value;
+
+                        // Wert basierend auf dem Eingabefeldtyp extrahieren
+                        if (input instanceof TextField tf) {
+                            value = "'" + tf.getText() + "'";
+                        } else if (input instanceof DatePicker dp) {
+                            value = "DATE '" + dp.getValue().toString() + "'";
+                        } else {
+                            continue;
+                        }
+
+                        // Spaltenname und Wert zur Liste hinzufügen
+                        columnsList.add(colName);
+                        valuesList.add(value);
+                        
+                    }
+                }
+
+                // SQL INSERT Statement erstellen und ausführen
+                String sql = "INSERT INTO " + cbTables.getValue() +
+                        " (" + String.join(", ", columnsList) + ")" +       // String.join fügt die Listeneinträge mit Komma getrennt zusammen
+                        " VALUES (" + String.join(", ", valuesList) + ")";
+                
+                // SQL ausführen
+                Db.executeInsert(con, sql);
+                status.setText("✅ Datensatz erfolgreich eingefügt");
+
+            } catch (Exception ex) {
+                status.setText("❌ Fehler: " + ex.getMessage());
+            }
+            
+        });
+
+        // Alle Layouts zusammenfügen zu einem großen Layout
+        VBox root = new VBox(10, new HBox(8, main, queryTable));
+
+        root.setStyle("-fx-padding: 20;");
+
+        stage.setTitle("Oracle GUI – Insert");
+        stage.setScene(new Scene(root));
+        stage.sizeToScene();
+    }
+    
+}

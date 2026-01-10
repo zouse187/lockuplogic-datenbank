@@ -20,19 +20,22 @@ public class Db {
     // Diese Werte sind für alle gleich (Uni-Server / XE)
     private static final String HOST = "rs03-db-inf-min.ad.fh-bielefeld.de";
     private static final String PORT = "1521";
-    private static final String SERVICE = "orcl.rs03-db-inf-min.ad.fh-bielefeld.de"; // ggf. anpassen!
+    private static final String SERVICE = "orcl.rs03-db-inf-min.ad.fh-bielefeld.de";
 
+    // Mit der Datenbank verbinden
     public static Connection connect(String user, String pass) throws SQLException {
         String url = "jdbc:oracle:thin:@//" + HOST + ":" + PORT + "/" + SERVICE;
         return DriverManager.getConnection(url, user, pass);
     }
 
-    //Methoden für Abfragen-Bereich
+//Methoden für Abfragen-Bereich
+    // SQL-Abfrage ausführen
     public static ResultSet executeQuery(Connection conn, String sql) throws SQLException {
         Statement stmt = conn.createStatement();
         return stmt.executeQuery(sql);
     }
 
+    // Daten aus ResultSet in TableView laden
     public static void loadResultSetIntoTable(ResultSet rs, TableView<ObservableList<String>> tableView) throws SQLException {
         tableView.getItems().clear();
         tableView.getColumns().clear();
@@ -58,7 +61,8 @@ public class Db {
         }
     }
 
-    //Methoden für Delete-Bereich
+//Methoden für Delete-Bereich
+    // Alle Benutzertabellen abrufen
     public static List<String> getUserTables(Connection con) throws SQLException {
         List<String> tables = new ArrayList<>();
         String sql = "SELECT table_name FROM user_tables ORDER BY table_name";
@@ -68,6 +72,7 @@ public class Db {
         return tables;
     }
 
+    // Spalten einer Tabelle abrufen
     public static List<String> getColumns(Connection con, String table) throws SQLException {
         List<String> cols = new ArrayList<>();
         if (!validateIdentifier(table)) return cols;
@@ -81,10 +86,12 @@ public class Db {
         return cols;
     }
 
+    // Validierung von Tabellen- und Spaltennamen
     private static boolean validateIdentifier(String s) {
         return s != null && s.matches("[A-Za-z0-9_]+");
     }
 
+    // Zeile löschen
     public static int deleteRow(Connection con, String table, String column, String value) throws SQLException {
         if (!validateIdentifier(table) || !validateIdentifier(column))
             throw new SQLException("Ungültiger Tabellen- oder Spaltenname");
@@ -95,6 +102,7 @@ public class Db {
         }
     }
 
+    // Spalte löschen
     public static void dropColumn(Connection con, String table, String column) throws SQLException {
         if (!validateIdentifier(table) || !validateIdentifier(column))
             throw new SQLException("Ungültiger Tabellen- oder Spaltenname");
@@ -104,11 +112,19 @@ public class Db {
         }
     }
 
+    // Tabelle löschen
     public static void dropTable(Connection con, String table) throws SQLException {
         if (!validateIdentifier(table)) throw new SQLException("Ungültiger Tabellenname");
         String sql = "DROP TABLE " + table + " CASCADE CONSTRAINTS";
         try (Statement s = con.createStatement()) {
             s.execute(sql);
         }
+    }
+
+//Methode für Insert-Bereich
+    // Datensatz einfügen
+    public static int executeInsert(Connection conn, String sql) throws SQLException {
+        Statement stmt = conn.createStatement();
+        return stmt.executeUpdate(sql);
     }
 }
