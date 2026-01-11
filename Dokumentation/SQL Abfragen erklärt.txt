@@ -1,15 +1,22 @@
 SQL Abfragen erklärt
 
 Wer sitzt aktuell im Gefängnis: Diese Abfrage zeigt wer von den Gefangenen zurzeit noch im Gefängnis ist, damit man nicht vergisst welche Insassen noch da sein sollen.
+Technische Erklärung: Diese SQL-Abfrage verknüpft über Primär- und Fremdschlüssel die Personenstammdaten mit den Haft- und Belegungsdetails, um Vorname, Nachname, Sicherheitsstufe sowie die aktuelle Zellen-ID genau für jene Gefangenen zu ermitteln, deren Zuweisung laut dem Datumsfilter zum gegenwärtigen Zeitpunkt technisch gültig ist.
 
 In welcher Zelle liegt welcher Gefangene: Diese Abfrage zeigt in welcher Zelle die jetzigen Gefangenen sitzen und, dass hilft dabei den Überblick über die Insassen beizubehalten.
+Technische Erklärung: Diese Abfrage extrahiert eine Liste der aktuell inhaftierten Personen samt ihres Einzugsdatums und der Kapazität ihrer Zelle, indem sie über vier Tabellen hinweg die Identitätsdaten der Person mit den Statusdaten des Gefangenen, den zeitlichen Details der Belegung und den physischen Merkmalen der Zelle verknüpft und dabei über den Filter IS NULL sicherstellt, dass nur laufende Aufenthalte ohne festgesetztes Entlassungsdatum berücksichtigt werden.
 
 Durchschnittliche Haftstrafe pro Delikt: Diese Abfrage zeigt, wie lang die Haftstrafe für den jeweiligen Delikt ist und die hilft dabei, die Haftzeit der Insassen mit der Haftzeit von deren Delikt zu vergleichen, um Fehler bei den Daten möglicherweise zu korrigieren
+Technische Erklärung: Diese Abfrage berechnet die durchschnittliche Haftdauer für jede Straftatart, indem sie die tabellarischen Verurteilungsdaten über eine gemeinsame ID mit den Klartextbezeichnungen der Delikte verknüpft, die Ergebnisse nach diesen Bezeichnungen gruppiert und mittels der Aggregatsfunktion AVG den Mittelwert der Monate berechnet.
 
 Personal & Organisation: Diese Abfrage zeigt welcher Mitarbeiter wem untersteht und die hilft dabei den Rang unterschied der Mitarbeiter zu zeigen.
+Technische Erklärung:Diese Abfrage erstellt eine hierarchische Liste von Mitarbeitern und ihren jeweiligen Vorgesetzten, indem sie die Tabelle der Angestellten mit sich selbst sowie mit der Personentabelle verknüpft, wobei durch den Einsatz von Left Joins sichergestellt wird, dass auch Angestellte ohne zugeordneten Vorgesetzten im Ergebnis enthalten bleiben.
 
 Wie hoch waren die Ausgaben pro Lieferant: Diese Abfrage zeigt die Auswertung der Lieferungen und hilft dabei die Finanzen im Blick zu behalten.
+Technische Erklärung: Diese Abfrage ermittelt den durch jeden Lieferanten generierten Gesamtumsatz, indem sie die Stammdaten des Lieferanten über die Kopfdaten der Lieferung mit den einzelnen Lieferpositionen verknüpft, dort die mathematische Berechnung von Menge mal Einzelpreis durchführt und diese Werte mittels der SUM Funktion pro Lieferantengruppe aggregiert.
 
 Kapazitätsplanung: Diese Abfrage zeigt die aktuelle Belegung pro Zelle an (bei welchen noch Platz ist) und wie viele Plätze noch frei sind und die hilft dabei, die Zellenbelegung im Überblick beizubehalten.
+Technische Erklärung: Diese Abfrage ermittelt alle noch nicht voll belegten Zellen sowie deren Kapazitäten, indem sie die Zellen per LEFT JOIN mit ihren aktuell aktiven Belegungsdaten verknüpft, pro Zelle die Anzahl der Insassen aggregiert, über die HAVING-Klausel alle bereits vollbelegten Räume herausfiltert und die verbleibenden Ergebnisse nach der Anzahl der berechneten freien Plätze absteigend sortiert.
 
 Therapie Monitoring: Diese Abfrage zeigt welche Gefangenen in Therapie sind, an welcher Art von Therapie die teilnehmen, seit wann die die in Therapie sind, wie lang deren Therapie dauert und wie jede Person jeweils therapiert wird und das hilft dabei, den Fortschritt der Insassen in der Therapie im Auge zu behalten.
+Technische Erklärung: Diese Abfrage generiert ein chronologisches Therapieprotokoll, indem sie die Details einzelner Therapiesitzungen über Fremdschlüssel mit den entsprechenden Therapiearten sowie über den Gefangenen-Status mit den Personennamen verknüpft und die gesamte Liste für eine lückenlose Historie nach dem aktuellsten Datum absteigend sortiert.
