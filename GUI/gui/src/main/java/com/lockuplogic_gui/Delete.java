@@ -160,7 +160,7 @@ public class Delete {
             status
         );
 
-        VBox root = new VBox(10, new HBox(8, main, queryTable));
+        VBox root = new VBox(10, new HBox(10, main, queryTable));
 
         root.setStyle("-fx-padding: 20;");
 

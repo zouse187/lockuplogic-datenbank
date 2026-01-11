@@ -83,13 +83,21 @@ public class Insert {
                     switch (type) {
                         case java.sql.Types.VARCHAR, java.sql.Types.CHAR -> inputField = new TextField();
                         case java.sql.Types.INTEGER, java.sql.Types.NUMERIC -> {
+                            // Nur Zahlen erlauben
                             TextField numberField = new TextField();
                             numberField.setPromptText("Nur Zahlen");
                             inputField = numberField;
                         }
 
-                            case java.sql.Types.DATE -> inputField = new DatePicker();
-                            default -> inputField = new TextField(); // fallback
+                        //case java.sql.Types.DATE -> inputField = new DatePicker();
+                        case java.sql.Types.TIMESTAMP -> {
+                            DatePicker dp = new DatePicker();
+                            // Eingabefeld für Timestamp
+                            TextField timestampField = new TextField();
+                            timestampField.setPromptText("Time");
+                            inputField = new HBox(8, dp, timestampField);
+                        }
+                        default -> inputField = new TextField(); // fallback
                     }
 
                     // Zeile zum Formular hinzufügen
@@ -140,13 +148,27 @@ public class Insert {
                         // Spaltenname und Wert extrahieren
                         Label label = (Label) labelNode;
                         String colName = label.getText();
+                        //String time = timestampField.getText();
                         String value;
 
-                        // Wert basierend auf dem Eingabefeldtyp extrahieren
+                        // Prüft welchen Datentyp das Eingabefeld hat und liest den Wert entsprechend aus
                         if (input instanceof TextField tf) {
-                            value = "'" + tf.getText() + "'";
-                        } else if (input instanceof DatePicker dp) {
-                            value = "DATE '" + dp.getValue().toString() + "'";
+                            value = "'" + tf.getText().trim() + "'";
+                        //} else if (input instanceof DatePicker dp && dp.getValue() != null) {
+                          //  value = "TO_TIMESTAMP('" + dp.getValue().toString() + " " + time + "','YYYY-MM-DD HH24:MI:SS')";
+                        } else if (input instanceof HBox hbox) {
+                            // Annahme: HBox enthält DatePicker und TextField für Zeit
+                            Node dateNode = hbox.getChildren().get(0);
+                            Node timeNode = hbox.getChildren().get(1);
+
+                            if (dateNode instanceof DatePicker dp && timeNode instanceof TextField tfTime) {
+                                String date = dp.getValue().toString();
+                                String time = tfTime.getText().trim();
+
+                                value = "TO_TIMESTAMP('" + date + " " + time + "', 'YYYY-MM-DD HH24:MI:SS')";
+                            } else {
+                                continue;
+                            }
                         } else {
                             continue;
                         }
@@ -154,6 +176,10 @@ public class Insert {
                         // Spaltenname und Wert zur Liste hinzufügen
                         columnsList.add(colName);
                         valuesList.add(value);
+
+                        // aktualisiere Tabellenliste
+                        queryTable.getItems().clear();
+                        Db.loadResultSetIntoTable(Db.executeQuery(con, "SELECT * FROM " + cbTables.getValue()), queryTable);
                         
                     }
                 }
@@ -164,7 +190,8 @@ public class Insert {
                         " VALUES (" + String.join(", ", valuesList) + ")";
                 
                 // SQL ausführen
-                Db.executeInsert(con, sql);
+                //try {
+                Db.executeInsert(con, sql);//} catch (Exception ex) { System.out.println(sql); }
                 status.setText("✅ Datensatz erfolgreich eingefügt");
 
             } catch (Exception ex) {
@@ -174,7 +201,7 @@ public class Insert {
         });
 
         // Alle Layouts zusammenfügen zu einem großen Layout
-        VBox root = new VBox(10, new HBox(8, main, queryTable));
+        VBox root = new VBox(10, new HBox(10, main, queryTable));
 
         root.setStyle("-fx-padding: 20;");
 
