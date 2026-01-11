@@ -108,7 +108,7 @@ public class Insert {
                 }
 
                 // Zeige aktuelle Daten der Tabelle in der Query-Tabelle an
-                Db.loadResultSetIntoTable(Db.executeQuery(con, "SELECT * FROM " + table), queryTable);
+                Db.loadResultSetIntoTable(Db.executeQuery(con, "SELECT * FROM " + table + " ORDER BY 1"), queryTable);
 
             } catch (Exception ex) {
                 status.setText("Fehler beim Laden Der Spalten: " + ex.getMessage());
@@ -155,7 +155,8 @@ public class Insert {
 
                         // Prüft welchen Datentyp das Eingabefeld hat und liest den Wert entsprechend aus
                         if (input instanceof TextField tf) {
-                            value = "'" + tf.getText().trim() + "'";
+                            // behandelt leere Eingaben als NULL und befüllte Eingaben normal
+                            value = tf.getText().isBlank() ? "NULL" : "'" + tf.getText().trim() + "'";
                         } else if (input instanceof HBox hbox) {
                             // Annahme: HBox enthält DatePicker und TextField für Zeit
                             Node dateNode = hbox.getChildren().get(0);
@@ -163,10 +164,14 @@ public class Insert {
 
                             // Datum und Zeit kombinieren zu einem Timestamp-Wert
                             if (dateNode instanceof DatePicker dp && timeNode instanceof TextField tfTime) {
-                                String date = dp.getValue().toString();
-                                String time = tfTime.getText().trim();
-
-                                value = "TO_TIMESTAMP('" + date + " " + time + "', 'YYYY-MM-DD HH24:MI:SS')";
+                                // behandelt leere Eingaben als NULL und befüllte Eingaben normal
+                                if (dp.getValue() != null && !tfTime.getText().isBlank()) {
+                                    String date = dp.getValue().toString();
+                                    String time = tfTime.getText().trim();
+                                    value = "TO_TIMESTAMP('" + date + " " + time + "', 'YYYY-MM-DD HH24:MI:SS')";
+                                } else {
+                                    value = "NULL"; // Feld bleibt leer
+                                }
                             } else {
                                 continue;
                             }
@@ -191,7 +196,7 @@ public class Insert {
 
                 // aktualisiere Tabellenliste
                 queryTable.getItems().clear();
-                Db.loadResultSetIntoTable(Db.executeQuery(con, "SELECT * FROM " + cbTables.getValue()), queryTable);
+                Db.loadResultSetIntoTable(Db.executeQuery(con, "SELECT * FROM " + cbTables.getValue() + " ORDER BY 1"), queryTable);
 
                 status.setText("✅ Datensatz erfolgreich eingefügt");
 
