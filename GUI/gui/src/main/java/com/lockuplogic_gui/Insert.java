@@ -77,6 +77,8 @@ public class Insert {
                     int type = columns.getInt("DATA_TYPE");
 
                     Label label = new Label(colName);
+                    // Damit Labels nicht geschnitten werden bei langen Namen, sondern ganz angezeigt werden
+                    label.setWrapText(true);
                     Node inputField;
 
                     // Eingabefeld basierend auf dem Datentyp erstellen
@@ -175,10 +177,6 @@ public class Insert {
                         // Spaltenname und Wert zur Liste hinzufügen
                         columnsList.add(colName);
                         valuesList.add(value);
-
-                        // aktualisiere Tabellenliste
-                        queryTable.getItems().clear();
-                        Db.loadResultSetIntoTable(Db.executeQuery(con, "SELECT * FROM " + cbTables.getValue()), queryTable);
                         
                     }
                 }
@@ -187,10 +185,14 @@ public class Insert {
                 String sql = "INSERT INTO " + cbTables.getValue() +
                         " (" + String.join(", ", columnsList) + ")" +       // String.join fügt die Listeneinträge mit Komma getrennt zusammen
                         " VALUES (" + String.join(", ", valuesList) + ")";
-                
+
                 // SQL ausführen
-                //try {
-                Db.executeInsert(con, sql);//} catch (Exception ex) { System.out.println(sql); }
+                Db.executeInsert(con, sql);
+
+                // aktualisiere Tabellenliste
+                queryTable.getItems().clear();
+                Db.loadResultSetIntoTable(Db.executeQuery(con, "SELECT * FROM " + cbTables.getValue()), queryTable);
+
                 status.setText("✅ Datensatz erfolgreich eingefügt");
 
             } catch (Exception ex) {
