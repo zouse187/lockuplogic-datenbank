@@ -154,13 +154,12 @@ public class Insert {
                         // Prüft welchen Datentyp das Eingabefeld hat und liest den Wert entsprechend aus
                         if (input instanceof TextField tf) {
                             value = "'" + tf.getText().trim() + "'";
-                        //} else if (input instanceof DatePicker dp && dp.getValue() != null) {
-                          //  value = "TO_TIMESTAMP('" + dp.getValue().toString() + " " + time + "','YYYY-MM-DD HH24:MI:SS')";
                         } else if (input instanceof HBox hbox) {
                             // Annahme: HBox enthält DatePicker und TextField für Zeit
                             Node dateNode = hbox.getChildren().get(0);
                             Node timeNode = hbox.getChildren().get(1);
 
+                            // Datum und Zeit kombinieren zu einem Timestamp-Wert
                             if (dateNode instanceof DatePicker dp && timeNode instanceof TextField tfTime) {
                                 String date = dp.getValue().toString();
                                 String time = tfTime.getText().trim();
