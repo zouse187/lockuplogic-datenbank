@@ -72,6 +72,7 @@ public class Insert {
                 DatabaseMetaData meta = con.getMetaData();
                 ResultSet columns = meta.getColumns(null, null, table, null);
 
+                // für jede Spalte ein Eingabefeld erstellen
                 while (columns.next()) {
                     String colName = columns.getString("COLUMN_NAME");
                     int type = columns.getInt("DATA_TYPE");
@@ -83,20 +84,42 @@ public class Insert {
 
                     // Eingabefeld basierend auf dem Datentyp erstellen
                     switch (type) {
-                        case java.sql.Types.VARCHAR, java.sql.Types.CHAR -> inputField = new TextField();
+                        // Textfeld für String-Datentypen
+                        case java.sql.Types.VARCHAR, java.sql.Types.CHAR -> {
+                            inputField = new TextField();
+                            // Prüft ob etwas in dieser Spalte stehen muss
+                            if (columns.getInt("NULLABLE") == DatabaseMetaData.columnNoNulls) {
+                                ((TextField) inputField).setPromptText("Pflichtfeld");
+                            } else {
+                                ((TextField) inputField).setPromptText("Optional");
+                            }
+                        }
+                        // Nur Zahlen erlauben
                         case java.sql.Types.INTEGER, java.sql.Types.NUMERIC -> {
-                            // Nur Zahlen erlauben
                             TextField numberField = new TextField();
-                            numberField.setPromptText("Nur Zahlen");
+                            // Prüft ob etwas in dieser Spalte stehen muss
+                            if (columns.getInt("NULLABLE") == DatabaseMetaData.columnNoNulls) {
+                                numberField.setPromptText("Nur Zahlen (Pflichtfeld)");
+                            } else {
+                                numberField.setPromptText("Nur Zahlen (Optional)");
+                            }
+
                             inputField = numberField;
                         }
-
-                        //case java.sql.Types.DATE -> inputField = new DatePicker();
+                        // Datums- und Zeit-Eingabefeld für TIMESTAMP
                         case java.sql.Types.TIMESTAMP -> {
                             DatePicker dp = new DatePicker();
                             // Eingabefeld für Timestamp
                             TextField timestampField = new TextField();
-                            timestampField.setPromptText("Time");
+                            // Zeit-Eingabe ist immer optional
+                            timestampField.setPromptText("Time (Optional)");
+                            // Prüft ob etwas in dieser Spalte stehen muss
+                            if (columns.getInt("NULLABLE") == DatabaseMetaData.columnNoNulls) {
+                                dp.setPromptText("Pflichtfeld");
+                            } else {
+                                dp.setPromptText("Optional");
+                            }
+
                             inputField = new HBox(8, dp, timestampField);
                         }
                         default -> inputField = new TextField(); // fallback
