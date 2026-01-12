@@ -47,7 +47,10 @@ public class Delete {
         // lädt Spalten basierend auf der ausgewählten Tabelle
         cbTables.setOnAction(e -> {
             String t = cbTables.getValue();
+            // löscht alte Spalteneinträge
             cbColumns.getItems().clear();
+            // leert das ID-Eingabefeld beim Tabellwechsel
+            tfIdValue.clear();
             // prüft, ob eine Tabelle ausgewählt ist
             if (t != null) {
                 // Spalten der Tabelle abrufen und in das Spalten-Dropdown laden
@@ -160,7 +163,7 @@ public class Delete {
             status
         );
 
-        VBox root = new VBox(10, new HBox(8, main, queryTable));
+        VBox root = new VBox(10, new HBox(10, main, queryTable));
 
         root.setStyle("-fx-padding: 20;");
 

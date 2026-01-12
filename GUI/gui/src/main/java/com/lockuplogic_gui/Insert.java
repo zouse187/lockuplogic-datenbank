@@ -72,24 +72,57 @@ public class Insert {
                 DatabaseMetaData meta = con.getMetaData();
                 ResultSet columns = meta.getColumns(null, null, table, null);
 
+                // für jede Spalte ein Eingabefeld erstellen
                 while (columns.next()) {
                     String colName = columns.getString("COLUMN_NAME");
                     int type = columns.getInt("DATA_TYPE");
 
                     Label label = new Label(colName);
+                    // Damit Labels nicht geschnitten werden bei langen Namen, sondern ganz angezeigt werden
+                    label.setWrapText(true);
                     Node inputField;
 
                     // Eingabefeld basierend auf dem Datentyp erstellen
                     switch (type) {
-                        case java.sql.Types.VARCHAR, java.sql.Types.CHAR -> inputField = new TextField();
+                        // Textfeld für String-Datentypen
+                        case java.sql.Types.VARCHAR, java.sql.Types.CHAR -> {
+                            inputField = new TextField();
+                            // Prüft ob etwas in dieser Spalte stehen muss
+                            if (columns.getInt("NULLABLE") == DatabaseMetaData.columnNoNulls) {
+                                ((TextField) inputField).setPromptText("Pflichtfeld");
+                            } else {
+                                ((TextField) inputField).setPromptText("Optional");
+                            }
+                        }
+                        // Nur Zahlen erlauben
                         case java.sql.Types.INTEGER, java.sql.Types.NUMERIC -> {
                             TextField numberField = new TextField();
-                            numberField.setPromptText("Nur Zahlen");
+                            // Prüft ob etwas in dieser Spalte stehen muss
+                            if (columns.getInt("NULLABLE") == DatabaseMetaData.columnNoNulls) {
+                                numberField.setPromptText("Nur Zahlen (Pflichtfeld)");
+                            } else {
+                                numberField.setPromptText("Nur Zahlen (Optional)");
+                            }
+
                             inputField = numberField;
                         }
+                        // Datums- und Zeit-Eingabefeld für TIMESTAMP
+                        case java.sql.Types.TIMESTAMP -> {
+                            DatePicker dp = new DatePicker();
+                            // Eingabefeld für Timestamp
+                            TextField timestampField = new TextField();
+                            // Zeit-Eingabe ist immer optional
+                            timestampField.setPromptText("Time (Optional)");
+                            // Prüft ob etwas in dieser Spalte stehen muss
+                            if (columns.getInt("NULLABLE") == DatabaseMetaData.columnNoNulls) {
+                                dp.setPromptText("Pflichtfeld");
+                            } else {
+                                dp.setPromptText("Optional");
+                            }
 
-                            case java.sql.Types.DATE -> inputField = new DatePicker();
-                            default -> inputField = new TextField(); // fallback
+                            inputField = new HBox(8, dp, timestampField);
+                        }
+                        default -> inputField = new TextField(); // fallback
                     }
 
                     // Zeile zum Formular hinzufügen
@@ -98,7 +131,7 @@ public class Insert {
                 }
 
                 // Zeige aktuelle Daten der Tabelle in der Query-Tabelle an
-                Db.loadResultSetIntoTable(Db.executeQuery(con, "SELECT * FROM " + table), queryTable);
+                Db.loadResultSetIntoTable(Db.executeQuery(con, "SELECT * FROM " + table + " ORDER BY 1"), queryTable);
 
             } catch (Exception ex) {
                 status.setText("Fehler beim Laden Der Spalten: " + ex.getMessage());
@@ -140,13 +173,31 @@ public class Insert {
                         // Spaltenname und Wert extrahieren
                         Label label = (Label) labelNode;
                         String colName = label.getText();
+                        //String time = timestampField.getText();
                         String value;
 
-                        // Wert basierend auf dem Eingabefeldtyp extrahieren
+                        // Prüft welchen Datentyp das Eingabefeld hat und liest den Wert entsprechend aus
                         if (input instanceof TextField tf) {
-                            value = "'" + tf.getText() + "'";
-                        } else if (input instanceof DatePicker dp) {
-                            value = "DATE '" + dp.getValue().toString() + "'";
+                            // behandelt leere Eingaben als NULL und befüllte Eingaben normal
+                            value = tf.getText().isBlank() ? "NULL" : "'" + tf.getText().trim() + "'";
+                        } else if (input instanceof HBox hbox) {
+                            // Annahme: HBox enthält DatePicker und TextField für Zeit
+                            Node dateNode = hbox.getChildren().get(0);
+                            Node timeNode = hbox.getChildren().get(1);
+
+                            // Datum und Zeit kombinieren zu einem Timestamp-Wert
+                            if (dateNode instanceof DatePicker dp && timeNode instanceof TextField tfTime) {
+                                // behandelt leere Eingaben als NULL und befüllte Eingaben normal
+                                if (dp.getValue() != null && !tfTime.getText().isBlank()) {
+                                    String date = dp.getValue().toString();
+                                    String time = tfTime.getText().trim();
+                                    value = "TO_TIMESTAMP('" + date + " " + time + "', 'YYYY-MM-DD HH24:MI:SS')";
+                                } else {
+                                    value = "NULL"; // Feld bleibt leer
+                                }
+                            } else {
+                                continue;
+                            }
                         } else {
                             continue;
                         }
@@ -162,9 +213,14 @@ public class Insert {
                 String sql = "INSERT INTO " + cbTables.getValue() +
                         " (" + String.join(", ", columnsList) + ")" +       // String.join fügt die Listeneinträge mit Komma getrennt zusammen
                         " VALUES (" + String.join(", ", valuesList) + ")";
-                
+
                 // SQL ausführen
                 Db.executeInsert(con, sql);
+
+                // aktualisiere Tabellenliste
+                queryTable.getItems().clear();
+                Db.loadResultSetIntoTable(Db.executeQuery(con, "SELECT * FROM " + cbTables.getValue() + " ORDER BY 1"), queryTable);
+
                 status.setText("✅ Datensatz erfolgreich eingefügt");
 
             } catch (Exception ex) {
@@ -174,7 +230,7 @@ public class Insert {
         });
 
         // Alle Layouts zusammenfügen zu einem großen Layout
-        VBox root = new VBox(10, new HBox(8, main, queryTable));
+        VBox root = new VBox(10, new HBox(10, main, queryTable));
 
         root.setStyle("-fx-padding: 20;");
 
