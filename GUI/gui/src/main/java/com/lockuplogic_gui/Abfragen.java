@@ -30,7 +30,9 @@ public class Abfragen {
             "Personal und Organisation",
             "Therapie-Monitoring",
             "Wer sitzt aktuell im Gefängnis",
-            "Wie hoch sind die Ausgaben pro Lieferant"
+            "Wie hoch sind die Ausgaben pro Lieferant",
+            "Gefangene mit aktiven Therapien in den letzten 6 Monaten",
+            "Lieferanten‑Performance (gelieferte Menge und Wert für abgeschlosseneteilweise Lieferungen)"
         );
         usecaseDropdown.setPromptText("Usecase auswählen");
 
@@ -163,6 +165,57 @@ public class Abfragen {
                                                             JOIN Lieferung lie ON l.Lieferant_ID = lie.Lieferant_ID
                                                             JOIN Lieferposition lp ON lie.Lieferung_ID = lp.Lieferung_ID
                                                             GROUP BY l.Name"""
+                        );
+                        // Ergebnis in die Tabelle laden
+                        Db.loadResultSetIntoTable(rs, queryTable);
+                        status.setText("✅ Abfrage erfolgreich ausgeführt");
+                    } catch (Exception ex) {
+                        status.setText("❌ Fehler: " + ex.getMessage());
+                    }
+                }
+                case "Gefangene mit aktiven Therapien in den letzten 6 Monaten" -> {
+                    try {
+                        // SQL-Abfrage ausführen
+                        ResultSet rs = Db.executeQuery(con, """
+                                                            SELECT
+                                                            g.GEFANGENER_ID,
+                                                            p.VORNAME || ' ' || p.NACHNAME AS NAME,
+                                                            COUNT(ts.GEFANGENER_ID) AS THERAPIEN_6M,
+                                                            MAX(ts.DATUM) AS LETZTE_THERAPIE
+                                                            FROM GEFANGENER g
+                                                            JOIN PERSON p
+                                                            ON p.PERSON_ID = g.PERSON_ID
+                                                            JOIN THERAPIE ts
+                                                            ON ts.GEFANGENER_ID = g.GEFANGENER_ID
+                                                            AND ts.DATUM >= ADD_MONTHS(TRUNC(SYSDATE), -6)
+                                                            GROUP BY g.GEFANGENER_ID, p.VORNAME, p.NACHNAME
+                                                            ORDER BY THERAPIEN_6M DESC, LETZTE_THERAPIE DESC"""
+                        );
+                        // Ergebnis in die Tabelle laden
+                        Db.loadResultSetIntoTable(rs, queryTable);
+                        status.setText("✅ Abfrage erfolgreich ausgeführt");
+                    } catch (Exception ex) {
+                        status.setText("❌ Fehler: " + ex.getMessage());
+                    }
+                }
+                case "Lieferanten‑Performance (gelieferte Menge und Wert für abgeschlosseneteilweise Lieferungen)" -> {
+                    try {
+                        // SQL-Abfrage ausführen
+                        ResultSet rs = Db.executeQuery(con, """
+                                                            SELECT
+                                                            li.LIEFERANT_ID,
+                                                            li.NAME AS LIEFERANT_NAME,
+                                                            COUNT(DISTINCT l.LIEFERUNG_ID) AS ANZAHL_LIEFERUNGEN,
+                                                            NVL(SUM(NVL(lp.MENGE,0)),0) AS GESAMT_MENGE,
+                                                            ROUND(NVL(SUM(NVL(lp.MENGE,0) * NVL(lp.EINZELPREIS,0)),0), 2) AS GESAMT_WERT,
+                                                            COUNT(DISTINCT lp.ARTIKEL_ID) AS DISTINCT_ARTIKEL,
+                                                            MAX(l.LIEFERDATUM) AS LETZTE_LIEFERUNG
+                                                            FROM LIEFERANT li
+                                                            JOIN LIEFERUNG l ON l.LIEFERANT_ID = li.LIEFERANT_ID
+                                                            LEFT JOIN LIEFERPOSITION lp ON lp.LIEFERUNG_ID = l.LIEFERUNG_ID
+                                                            WHERE l.STATUS IN ('abgeschlossen', 'teilweise')   -- nur abgeschlossene/teilweise Lieferungen betrachten
+                                                            GROUP BY li.LIEFERANT_ID, li.NAME
+                                                            ORDER BY GESAMT_MENGE DESC, GESAMT_WERT DESC"""
                         );
                         // Ergebnis in die Tabelle laden
                         Db.loadResultSetIntoTable(rs, queryTable);
