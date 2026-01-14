@@ -140,7 +140,7 @@ public class Insert {
             /* Wir wollte, dass der "Zurück" Button auch angezeigt wird, wenn keine Tabelle 
             im Dropdown ausgewählt ist, deshalb wird der Button hier vom main-Layout 
             entfernt und zum Fomular-Layout hinzugefügt, sobald 
-            eine Tabelle ausgewählt ist. So siaht das Layout besser aus. */
+            eine Tabelle ausgewählt ist. So wird der Button immer angezeigt. */
             main.getChildren().remove(btnBack);
             dynamicFomular.getChildren().add(new HBox(8, btnInsert, btnBack));
 
