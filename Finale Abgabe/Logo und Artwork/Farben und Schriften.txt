@@ -1,0 +1,3 @@
+Primärfarbe: Orange(#FE731F)
+Sekundärfarbe: Schwarz(#000000)
+Schriftart: Garamond (klassisch mit feinen Linien)
