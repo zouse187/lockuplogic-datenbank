@@ -63,7 +63,7 @@ public class Delete {
             }
 
             try {
-                Db.loadResultSetIntoTable(Db.executeQuery(con, "SELECT * FROM " + t), queryTable);
+                Db.loadResultSetIntoTable(Db.executeQuery(con, "SELECT * FROM " + t + " ORDER BY 1"), queryTable);
             } catch (Exception ex) {
                 status.setText("Tabelle gibt es nicht: " + ex.getMessage());
             }

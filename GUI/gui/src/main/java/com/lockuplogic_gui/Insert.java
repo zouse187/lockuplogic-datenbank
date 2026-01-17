@@ -192,6 +192,10 @@ public class Insert {
                                     String date = dp.getValue().toString();
                                     String time = tfTime.getText().trim();
                                     value = "TO_TIMESTAMP('" + date + " " + time + "', 'YYYY-MM-DD HH24:MI:SS')";
+                                } else if (dp.getValue() != null && tfTime.getText().isBlank()) {
+                                    // nur Datum angegeben, Zeit auf Standartwert 00:00:00 setzen
+                                    String date = dp.getValue().toString();
+                                    value = "TO_TIMESTAMP('" + date + " " + "00:00:00" + "', 'YYYY-MM-DD HH24:MI:SS')";
                                 } else {
                                     value = "NULL"; // Feld bleibt leer
                                 }
