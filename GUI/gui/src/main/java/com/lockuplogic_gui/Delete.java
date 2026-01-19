@@ -22,7 +22,7 @@ public class Delete {
         // Status-Label für Lösch-Ergebnisse
         Label status = new Label();
 
-        // Query-Tabelle, die die Tabell anzeigt, in der was gelöscht werden soll, um zu sehen wie die Tabelle aussieht
+        // Query-Tabelle, die die Tabelle anzeigt, in der was gelöscht werden soll, um zu sehen wie die Tabelle aussieht
         TableView<ObservableList<String>> queryTable = new TableView<>();
 
         // Dropdowns und Eingabefelder
