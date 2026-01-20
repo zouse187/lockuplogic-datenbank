@@ -1,6 +1,7 @@
 package com.lockuplogic_gui;
 
 import java.sql.Connection;
+import java.sql.DatabaseMetaData;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -134,5 +135,27 @@ public class Db {
         try (var st = con.createStatement()) {
             st.executeUpdate(sql);
         }
+    }
+
+    // Holt die Primary-Key-Spalte der Tabelle (1 Spalte; für zusammengesetzte PKs muss erweitert werden)
+    public static String getPrimaryKeyColumn(Connection con, String table) throws Exception {
+        DatabaseMetaData meta = con.getMetaData();
+        try (ResultSet pk = meta.getPrimaryKeys(null, null, table)) {
+            if (pk.next()) {
+                return pk.getString("COLUMN_NAME");
+            }
+        }
+        return null;
+    }
+
+    // Holt den SQL-Typ der PK-Spalte, damit wir wissen ob Quotes nötig sind
+    public static int getColumnSqlType(Connection con, String table, String col) throws Exception {
+        DatabaseMetaData meta = con.getMetaData();
+        try (ResultSet cols = meta.getColumns(null, null, table, col)) {
+            if (cols.next()) {
+                return cols.getInt("DATA_TYPE");
+            }
+        }
+        return java.sql.Types.VARCHAR; // fallback
     }
 }

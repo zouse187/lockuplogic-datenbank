@@ -21,28 +21,6 @@ import javafx.stage.Stage;
 
 public class Update {
 
-    // Holt die Primary-Key-Spalte der Tabelle (1 Spalte; für zusammengesetzte PKs müsstet ihr erweitern)
-    private static String getPrimaryKeyColumn(Connection con, String table) throws Exception {
-        DatabaseMetaData meta = con.getMetaData();
-        try (ResultSet pk = meta.getPrimaryKeys(null, null, table)) {
-            if (pk.next()) {
-                return pk.getString("COLUMN_NAME");
-            }
-        }
-        return null;
-    }
-
-    // Holt den SQL-Typ der PK-Spalte, damit wir wissen ob Quotes nötig sind
-    private static int getColumnSqlType(Connection con, String table, String col) throws Exception {
-        DatabaseMetaData meta = con.getMetaData();
-        try (ResultSet cols = meta.getColumns(null, null, table, col)) {
-            if (cols.next()) {
-                return cols.getInt("DATA_TYPE");
-            }
-        }
-        return java.sql.Types.VARCHAR; // fallback
-    }
-
     public static void update(Stage stage, Connection con, String user) {
         Label status = new Label();
 
@@ -55,18 +33,6 @@ public class Update {
         Label lblPk = new Label("ID:");
         TextField tfId = new TextField();
         tfId.setPromptText("Wert des Primary Keys (Pflicht)");
-
-       /* queryTable.setOnMouseClicked(ev2 -> {
-            if (ev2.getClickCount() != 1) return;
-        
-            ObservableList<String> selected =
-                queryTable.getSelectionModel().getSelectedItem();
-        
-            if (selected != null && !selected.isEmpty()) {
-                tfId.setText(selected.get(0));
-            }
-        }); */
-        
 
         // merkt sich die aktuelle PK-Spalte
         final String[] pkColHolder = new String[1];
@@ -95,7 +61,7 @@ public class Update {
             status
         );
 
-        // Optional: Klick auf eine Zeile übernimmt PK-Wert ins Textfeld (wie bei euch "manuell", nur bequemer)
+        // Optional: Klick auf eine Zeile übernimmt PK-Wert ins Textfeld
         queryTable.setOnMouseClicked(ev -> {
             try {
                 ObservableList<String> selected = queryTable.getSelectionModel().getSelectedItem();
@@ -132,7 +98,7 @@ public class Update {
 
             try {
                 // PK-Spalte merken und Label anzeigen, damit klar ist, was ins Feld muss
-                String pkCol = getPrimaryKeyColumn(con, table);
+                String pkCol = Db.getPrimaryKeyColumn(con, table);
                 pkColHolder[0] = pkCol;
 
                 if (pkCol != null) {
@@ -185,7 +151,7 @@ public class Update {
                     dynamicFomular.getChildren().add(row);
                 }
 
-                // ✅ Wie im Insert: nicht ORDER BY id, sondern ORDER BY 1
+                // Tabelle laden (wie bei Insert)
                 queryTable.getItems().clear();
                 Db.loadResultSetIntoTable(
                     Db.executeQuery(con, "SELECT * FROM " + table + " ORDER BY 1"),
@@ -196,7 +162,7 @@ public class Update {
                 status.setText("Fehler beim Laden der Spalten: " + ex.getMessage());
             }
 
-            // Buttons ans Formular hängen (wie bei euch)
+            // Buttons ans Formular hängen
             main.getChildren().remove(btnBack);
             dynamicFomular.getChildren().removeIf(n ->
                 (n instanceof HBox hb) && hb.getChildren().stream().anyMatch(x -> x instanceof Button)
@@ -252,7 +218,7 @@ public class Update {
                         // Apostrophe escapen
                         String safe = raw.replace("'", "''");
 
-                        // wie bei eurem Insert: als String setzen (funktioniert für VARCHAR sicher)
+                        // wie bei Insert: als String setzen (funktioniert für VARCHAR sicher)
                         valueSql = "'" + safe + "'";
                     } else if (input instanceof HBox hbox) {
                         Node dateNode = hbox.getChildren().get(0);
@@ -280,7 +246,7 @@ public class Update {
                 }
 
                 // WHERE passend zum PK-Typ bauen (NUMBER ohne Quotes, String mit Quotes)
-                int pkType = getColumnSqlType(con, table, pkCol);
+                int pkType = Db.getColumnSqlType(con, table, pkCol);
                 String whereValue;
                 if (pkType == java.sql.Types.INTEGER || pkType == java.sql.Types.NUMERIC || pkType == java.sql.Types.DECIMAL
                         || pkType == java.sql.Types.BIGINT || pkType == java.sql.Types.SMALLINT || pkType == java.sql.Types.TINYINT) {
