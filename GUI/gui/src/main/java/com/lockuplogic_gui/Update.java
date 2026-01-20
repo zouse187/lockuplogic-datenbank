@@ -32,7 +32,7 @@ public class Update {
         // ID Eingabe (eigentlich: PK-Wert)
         Label lblPk = new Label("ID:");
         TextField tfId = new TextField();
-        tfId.setPromptText("Wert des Primary Keys (Pflicht)");
+        tfId.setPromptText("Zeile ändern (Pflicht)");
 
         // merkt sich die aktuelle PK-Spalte
         final String[] pkColHolder = new String[1];
@@ -52,16 +52,19 @@ public class Update {
         Button btnBack = new Button("Zurück");
         btnBack.setOnAction(e -> App.showMainWindow(stage, con, user));
 
-        VBox main = new VBox(10,
+        VBox left = new VBox(10,
             tableRow,
             idRow,
-            queryTable,
             dynamicFomular,
             btnBack,
             status
         );
 
-        // Optional: Klick auf eine Zeile übernimmt PK-Wert ins Textfeld
+        HBox right = new HBox(8, queryTable);
+
+        HBox main = new HBox(10, left, right);
+
+        // Klick auf eine Zeile übernimmt PK-Wert ins Textfeld
         queryTable.setOnMouseClicked(ev -> {
             try {
                 ObservableList<String> selected = queryTable.getSelectionModel().getSelectedItem();
@@ -112,6 +115,12 @@ public class Update {
                 ResultSet columns = meta.getColumns(null, null, table, null);
 
                 while (columns.next()) {
+
+                    // PK-Spalte überspringen, weil die nicht geändert werden soll
+                    if (columns.getString("COLUMN_NAME").equalsIgnoreCase(pkCol)) {
+                        continue;
+                    }
+
                     String colName = columns.getString("COLUMN_NAME");
                     int type = columns.getInt("DATA_TYPE");
 
@@ -270,6 +279,25 @@ public class Update {
                 );
 
                 status.setText("✅ Datensatz (" + pkCol + "=" + idRaw + ") erfolgreich aktualisiert");
+
+                // leert alle Eingabefelder nach dem Update
+                for (Node node : dynamicFomular.getChildren()) {
+                    if (node instanceof HBox row) {
+                        Node input = row.getChildren().get(1);
+
+                        if (input instanceof TextField tf) {
+                            tf.clear();
+                        } else if (input instanceof DatePicker dp) {
+                            dp.setValue(null);
+                        } else if (input instanceof HBox hbox) {
+                            Node dateNode = hbox.getChildren().get(0);
+                            Node timeNode = hbox.getChildren().get(1);
+
+                            if (dateNode instanceof DatePicker dp) dp.setValue(null);
+                            if (timeNode instanceof TextField tfTime) tfTime.clear();
+                        }
+                    }
+                }
 
             } catch (Exception ex) {
                 status.setText("❌ Fehler: " + ex.getMessage());

@@ -1,12 +1,14 @@
 package com.lockuplogic_gui;
 
 import java.sql.Connection;
+import java.util.Optional;
 
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
+import javafx.scene.control.ButtonType;
 import javafx.scene.control.ChoiceBox;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
@@ -104,7 +106,11 @@ public class Delete {
                     }
                     // Alert zur Bestätigung
                     Alert aConfirm = new Alert(Alert.AlertType.CONFIRMATION, "Zeile '" + val + "' aus Tabelle '" + table + "' wirklich löschen?");
-                    aConfirm.showAndWait().filter(r -> r.getText().equals("OK") || r.getText().equals("Allow") || r.getText().equals("Yes"));
+                    Optional<ButtonType> result = aConfirm.showAndWait();
+                    if (result.isEmpty() || result.get() != ButtonType.OK) {
+                        status.setText("Löschen abgebrochen");
+                        return; // NICHT löschen
+                    }
                     // Zeile löschen
                     int changed = Db.deleteRow(con, table, col, val);
                     status.setText("Gelöschte Zeilen: " + changed);
@@ -117,7 +123,11 @@ public class Delete {
                     if (col == null || col.isEmpty()) { status.setText("Keine Spalte ausgewählt"); return; }
                     // Alert zur Bestätigung
                     Alert aConfirm = new Alert(Alert.AlertType.CONFIRMATION, "Spalte '" + col + "' aus Tabelle '" + table + "' wirklich löschen?");
-                    aConfirm.showAndWait().filter(r -> r.getText().equals("OK") || r.getText().equals("Allow") || r.getText().equals("Yes"));
+                    Optional<ButtonType> result = aConfirm.showAndWait();
+                    if (result.isEmpty() || result.get() != ButtonType.OK) {
+                        status.setText("Löschen abgebrochen");
+                        return; // NICHT löschen
+                    }
                     // Spalte löschen
                     Db.dropColumn(con, table, col);
                     status.setText("Spalte gelöscht: " + col);
@@ -127,7 +137,11 @@ public class Delete {
                 } else if ("Drop Table".equals(action)) {
                     // Alert zur Bestätigung
                     Alert aConfirm = new Alert(Alert.AlertType.CONFIRMATION, "Tabelle '" + table + "' wirklich löschen? Alle Daten gehen verloren.");
-                    aConfirm.showAndWait().filter(r -> r.getText().equals("OK") || r.getText().equals("Allow") || r.getText().equals("Yes"));
+                    Optional<ButtonType> result = aConfirm.showAndWait();
+                    if (result.isEmpty() || result.get() != ButtonType.OK) {
+                        status.setText("Löschen abgebrochen");
+                        return; // NICHT löschen
+                    }
                     // Tabelle löschen
                     Db.dropTable(con, table);
                     status.setText("Tabelle gelöscht: " + table);

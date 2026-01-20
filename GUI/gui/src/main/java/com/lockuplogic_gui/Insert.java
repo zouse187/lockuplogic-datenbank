@@ -227,6 +227,25 @@ public class Insert {
 
                 status.setText("✅ Datensatz erfolgreich eingefügt");
 
+                // leert alle Eingabefelder nach dem Einfügen
+                for (Node node : dynamicFomular.getChildren()) {
+                    if (node instanceof HBox row) {
+                        Node input = row.getChildren().get(1);
+
+                        if (input instanceof TextField tf) {
+                            tf.clear();
+                        } else if (input instanceof DatePicker dp) {
+                            dp.setValue(null);
+                        } else if (input instanceof HBox hbox) {
+                            Node dateNode = hbox.getChildren().get(0);
+                            Node timeNode = hbox.getChildren().get(1);
+
+                            if (dateNode instanceof DatePicker dp) dp.setValue(null);
+                            if (timeNode instanceof TextField tfTime) tfTime.clear();
+                        }
+                    }
+                }
+
             } catch (Exception ex) {
                 status.setText("❌ Fehler: " + ex.getMessage());
             }

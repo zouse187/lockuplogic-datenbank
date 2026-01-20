@@ -19,11 +19,12 @@ public class Login {
         stage.setTitle("Oracle Login");
 
         // Benutzername und Passwort Eingabefelder
-        TextField tfUser = new TextField();
+        TextField tfUser = new TextField("mborghardt");
         tfUser.setPromptText("Username");
 
         PasswordField pfPass = new PasswordField();
         pfPass.setPromptText("Password");
+        pfPass.setText("M15d26m26!");
 
         // sichtbares TextField, das den gleichen Text wie das PasswordField zeigt
         TextField tfPassVisible = new TextField();
