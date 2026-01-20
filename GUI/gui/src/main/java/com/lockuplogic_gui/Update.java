@@ -116,7 +116,7 @@ public class Update {
 
                 while (columns.next()) {
 
-                    // PK-Spalte überspringen, weil die nicht geändert werden soll
+                    // PK-Spalte überspringen, weil die nicht geändert werden soll (Könnte irgendwo als FK referenziert sein)
                     if (columns.getString("COLUMN_NAME").equalsIgnoreCase(pkCol)) {
                         continue;
                     }
