@@ -127,4 +127,12 @@ public class Db {
         Statement stmt = conn.createStatement();
         return stmt.executeUpdate(sql);
     }
+
+//Methoden für Update-Bereich
+    // Datensatz aktualisieren
+    public static void executeUpdate(Connection con, String sql) throws Exception {
+        try (var st = con.createStatement()) {
+            st.executeUpdate(sql);
+        }
+    }
 }
