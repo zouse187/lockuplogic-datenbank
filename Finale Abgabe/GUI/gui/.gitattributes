@@ -1,0 +1,2 @@
+*.exe filter=lfs diff=lfs merge=lfs -text
+GUI/gui/runtime/lib/modules filter=lfs diff=lfs merge=lfs -text

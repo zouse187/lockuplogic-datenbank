@@ -1,0 +1,17 @@
+# Build-Artefakte
+*.exe
+*.jar
+*.class
+
+# Maven/Gradle
+target/
+build/
+
+# JavaFX runtime
+GUI/gui/runtime/lib/modules
+Finale Abgabe/GUI/gui/runtime/lib/modules
+
+# IDE-spezifisch
+*.iml
+.idea/
+.vscode/

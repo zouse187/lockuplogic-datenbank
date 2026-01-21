@@ -1,0 +1,8 @@
+module com.lockuplogic_gui {
+    requires javafx.controls;
+    requires javafx.fxml;
+    requires java.sql; // für Oracle JDBC
+
+    opens com.lockuplogic_gui to javafx.fxml;
+    exports com.lockuplogic_gui;
+}
