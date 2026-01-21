@@ -1,0 +1,12 @@
+jpackage `
+  --type exe `
+  --name "LockUpLogicDB" `
+  --app-version "1.0.0" `
+  --input ".\drive" `
+  --main-jar "gui-1.0-SNAPSHOT.jar" `
+  --main-class "com.lockuplogic_gui.App" `
+  --runtime-image ".\runtime" `
+  --win-menu `
+  --win-shortcut `
+  --win-dir-chooser `
+  --icon ".\LockUpLogic.ico"

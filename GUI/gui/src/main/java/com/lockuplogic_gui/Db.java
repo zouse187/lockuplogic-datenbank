@@ -24,7 +24,13 @@ public class Db {
     private static final String SERVICE = "orcl.rs03-db-inf-min.ad.fh-bielefeld.de";
 
     // Mit der Datenbank verbinden
-    public static Connection connect(String user, String pass) throws SQLException {
+    public static Connection connect(String user, String pass) throws SQLException, ClassNotFoundException {
+        /*try {
+            Class.forName("oracle.jdbc.OracleDriver");
+        } catch (ClassNotFoundException e) {
+            e.printStackTrace();
+        }*/
+
         String url = "jdbc:oracle:thin:@//" + HOST + ":" + PORT + "/" + SERVICE;
         return DriverManager.getConnection(url, user, pass);
     }

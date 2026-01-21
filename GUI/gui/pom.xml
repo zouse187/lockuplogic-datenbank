@@ -45,13 +45,30 @@
 
   <build>
     <plugins>
-      <plugin>
-        <groupId>org.openjfx</groupId>
-        <artifactId>javafx-maven-plugin</artifactId>
-        <version>0.0.8</version>
-        <configuration>
-          <mainClass>com.lockuplogic_gui.App</mainClass>
-        </configuration>
+      <!-- JavaFX Plugin -->
+        <plugin>
+            <groupId>org.openjfx</groupId>
+            <artifactId>javafx-maven-plugin</artifactId>
+            <version>0.0.8</version>
+            <configuration>
+                <mainClass>com.lockuplogic_gui.App</mainClass>
+            </configuration>
+        </plugin>
+
+        <!-- JLink + JPackage -->
+        <plugin>
+          <groupId>org.panteleyev</groupId>
+          <artifactId>jpackage-maven-plugin</artifactId>
+          <version>1.6.6</version>
+          <configuration>
+              <input>${project.build.directory}</input>
+              <destination>${project.build.directory}/installer</destination>
+              <mainJar>${project.build.finalName}.jar</mainJar>
+              <mainClass>com.lockuplogic_gui.App</mainClass>
+
+              <name>LockUpLogic</name>
+              <type>installer</type> <!-- statt exe -->
+          </configuration>
       </plugin>
     </plugins>
   </build>

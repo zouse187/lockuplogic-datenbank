@@ -1,1 +1,8 @@
+com\lockuplogic_gui\Delete.class
 com\lockuplogic_gui\App.class
+com\lockuplogic_gui\Update.class
+com\lockuplogic_gui\Insert.class
+com\lockuplogic_gui\Login.class
+com\lockuplogic_gui\Abfragen.class
+com\lockuplogic_gui\MainWindow.class
+com\lockuplogic_gui\Db.class
